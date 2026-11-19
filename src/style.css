@@ -1,0 +1,196 @@
+:root {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #f4ecda;
+  background: #061725;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+#app {
+  width: 100%;
+  max-width: 110rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 1.5vw, 1.75rem) 2rem;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 7rem;
+  padding: 1rem clamp(0.5rem, 2vw, 2rem);
+  border-bottom: 1px solid #bd8d43;
+}
+
+.identidad { display: flex; flex-direction: column; align-items: center; }
+.marca {
+  color: #e5b766;
+  font-size: clamp(2.25rem, 3.6vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: 0.015em;
+}
+.ornamento {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  color: #e5b766;
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+.ornamento::before, .ornamento::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #bd8d43;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem clamp(1rem, 2.5vw, 2.6rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(1.15rem, 1.6vw, 1.6rem);
+}
+.navegacion li { white-space: nowrap; }
+.navegacion small {
+  display: block;
+  color: #dbbc81;
+  font-size: 0.55em;
+  line-height: 1.1;
+}
+.navegacion [aria-current='page'] {
+  display: inline-block;
+  color: #e5b766;
+  border-bottom: 2px solid #e5b766;
+  padding-bottom: 0.3rem;
+}
+
+main { padding-top: clamp(1.25rem, 1.8vw, 1.75rem); }
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  min-height: clamp(35rem, 40vw, 41rem);
+  overflow: hidden;
+  border: 1px solid #796444;
+  border-radius: 1.5rem;
+  background: #0a1a26;
+}
+
+/* La imagen sigue siendo un <img> independiente, no una captura de la interfaz.
+   Solo se recorta su visualización en escritorio para adaptarse al panel. */
+.ilustracion {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg,
+    rgba(5, 21, 32, 0.98) 0%,
+    rgba(5, 21, 32, 0.94) 24%,
+    rgba(5, 21, 32, 0.72) 42%,
+    rgba(5, 21, 32, 0.1) 77%);
+  pointer-events: none;
+}
+.presentacion {
+  width: min(57%, 47rem);
+  padding: clamp(2rem, 3.5vw, 3.8rem);
+}
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1.45rem;
+  color: #e5b766;
+  font-size: clamp(0.85rem, 1.25vw, 1.3rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.intro::after {
+  content: '';
+  width: 5rem;
+  border-top: 1px solid #bd8d43;
+}
+h1 {
+  max-width: 15ch;
+  margin: 0 0 1.1rem;
+  font-size: clamp(2.8rem, 4.6vw, 4.8rem);
+  line-height: 1.05;
+  font-weight: 700;
+}
+.descripcion {
+  max-width: 37rem;
+  margin: 0 0 1.75rem;
+  font-size: clamp(1.3rem, 1.85vw, 1.75rem);
+  line-height: 1.35;
+}
+.accion-futura {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+.accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.72rem 1.5rem;
+  border: 1px solid #f2c772;
+  border-radius: 0.75rem;
+  background: #e1b566;
+  color: #091725;
+  font-size: clamp(1.25rem, 1.7vw, 1.65rem);
+  font-weight: 700;
+}
+.flecha { font-family: Georgia, serif; font-size: 1.3em; line-height: 1; }
+.estado { color: #f2dcae; font-size: 0.88rem; }
+.icono-decorativo {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid #e5b766;
+  border-radius: 50%;
+  color: #e5b766;
+  font-style: italic;
+  font-weight: bold;
+}
+
+@media (max-width: 760px) {
+  .cabecera { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .navegacion { gap: 0.6rem 1.2rem; font-size: 1.1rem; }
+  .panel { display: flex; flex-direction: column; min-height: 0; }
+  .panel::before { display: none; }
+  .presentacion { order: 0; width: 100%; padding: 2rem 1.3rem; }
+  h1 { font-size: clamp(2.35rem, 8vw, 3.5rem); }
+  .descripcion { font-size: 1.3rem; }
+  .ilustracion {
+    order: 1;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  .icono-decorativo { bottom: 1rem; right: 1rem; background: #061725; }
+}

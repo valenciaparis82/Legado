@@ -1,0 +1,71 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencias y compilación de Vite
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Configuración local y credenciales: nunca versionar secretos
+.env
+.env.*
+.envrc
+.npmrc
+.pypirc
+.netrc
+secrets/
+.secrets/
+credentials/
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+credentials.json
+service-account*.json
+*.local
+
+# Estado local de OpenCode (conservar .opencode/agents/ y .opencode/commands/)
+.opencode/cache/
+.opencode/state/
+.opencode/tmp/
+.opencode/log/
+.opencode/sessions/
+.opencode/*.db*
+
+# Archivos temporales del sistema y herramientas
+.cache/
+.tmp/
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+Thumbs.db
+Desktop.ini
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
