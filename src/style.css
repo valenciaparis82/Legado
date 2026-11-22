@@ -15,7 +15,7 @@ body { margin: 0; }
   width: 100%;
   max-width: 110rem;
   margin: 0 auto;
-  padding: 0 clamp(1rem, 1.5vw, 1.75rem) 2rem;
+  padding: 0 clamp(1rem, 1.5vw, 1.75rem);
 }
 
 .cabecera {
@@ -72,6 +72,9 @@ body { margin: 0; }
   border-bottom: 2px solid #e5b766;
   padding-bottom: 0.3rem;
 }
+.navegacion a { color: #e5b766; text-decoration: none; }
+.navegacion a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.navegacion a:focus-visible { outline: 3px solid #f4ecda; outline-offset: 4px; }
 
 main { padding-top: clamp(1.25rem, 1.8vw, 1.75rem); }
 .panel {
@@ -158,6 +161,12 @@ h1 {
   color: #091725;
   font-size: clamp(1.25rem, 1.7vw, 1.65rem);
   font-weight: 700;
+  text-decoration: none;
+}
+.accion:hover { background: #f2c772; }
+.accion:focus-visible {
+  outline: 3px solid #f4ecda;
+  outline-offset: 4px;
 }
 .flecha { font-family: Georgia, serif; font-size: 1.3em; line-height: 1; }
 .estado { color: #f2dcae; font-size: 0.88rem; }
@@ -174,6 +183,60 @@ h1 {
   color: #e5b766;
   font-style: italic;
   font-weight: bold;
+}
+
+/* El cierre pertenece solo a la portada; no altera el escenario del prólogo. */
+.portada-footer {
+  margin-top: 2.2rem;
+  padding: 0.65rem 1rem 0.5rem;
+  border-top: 1px solid #bd8d43;
+  background: #061725;
+  color: #f4ecda;
+  text-align: center;
+}
+.portada-footer-ornamento {
+  display: block;
+  color: #e5b766;
+  font-size: 1rem;
+  line-height: 1;
+}
+.portada-footer-marca {
+  margin: 0.1rem 0 0;
+  color: #e5b766;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+}
+.portada-footer-lema { margin: 0.25rem 0 0; font-size: 1.05rem; }
+.portada-footer-descripcion {
+  max-width: 70ch;
+  margin: 0.15rem auto 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #e9d7b8;
+}
+.portada-footer-conceptos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem clamp(0.8rem, 3vw, 2.6rem);
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  color: #e5b766;
+  font-size: 0.82rem;
+}
+.portada-footer-conceptos li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.portada-footer-conceptos svg { width: 1.1rem; height: 1.1rem; flex: none; }
+.portada-footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid #796444;
+  color: #e9d7b8;
+  font-size: 0.72rem;
 }
 
 @media (max-width: 760px) {
@@ -193,4 +256,6 @@ h1 {
     object-fit: contain;
   }
   .icono-decorativo { bottom: 1rem; right: 1rem; background: #061725; }
+  .portada-footer { margin-top: 2.2rem; padding-inline: 0.5rem; }
+  .portada-footer-base { justify-content: center; }
 }

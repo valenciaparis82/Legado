@@ -1,0 +1,328 @@
+:root {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #f4ecda;
+  background: #061725;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; }
+button:focus-visible { outline: 3px solid #f4ecda; outline-offset: 4px; }
+
+.prueba {
+  min-height: 100vh;
+  padding: 1.4rem 0.75rem 2rem;
+  background: radial-gradient(ellipse at 50% 44%, #1b3140 0%, #081927 55%, #061725 100%);
+  text-align: center;
+}
+.prueba-cabecera { margin-bottom: 1rem; }
+.prueba-marca { margin: 0; color: #e5b766; letter-spacing: 0.16em; }
+.prueba h1 { margin: 0.3rem 0; font-size: clamp(1.5rem, 3vw, 2.4rem); }
+.prueba-cabecera p:last-child { margin: 0; color: #e9d7b8; }
+.prueba-acceso-album { display: inline-block; margin-top: 0.7rem; color: #e5b766; }
+.prueba-acceso-album[hidden] { display: none; }
+.prueba-acceso-album:focus-visible { outline: 3px solid #f4ecda; outline-offset: 4px; }
+
+.prueba-escenario {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0.5rem 0;
+  /* No recortar: bisagras y rubí sobresalen del lienzo visible. */
+  overflow: visible;
+}
+.estuche-escena {
+  --hoja: min(43vw, 360px);
+  position: relative;
+  width: calc(var(--hoja) * 2);
+  aspect-ratio: 4 / 3;
+  perspective: 1700px;
+  perspective-origin: 50% 50%;
+  isolation: isolate;
+}
+.estuche-base,
+.estuche-tapa {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+}
+.estuche-base { z-index: 1; filter: drop-shadow(0 1rem 1.5rem #000a); }
+.estuche-imagen,
+.estuche-tapa-cara img,
+.estuche-cara img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.estuche-imagen { position: absolute; inset: 0; }
+.estuche-tapa {
+  z-index: 3;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 1500ms cubic-bezier(0.42, 0, 0.25, 1);
+  will-change: transform;
+}
+.estuche-abierto .estuche-tapa { transform: rotateY(-170deg); }
+.estuche-tapa-cara {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.estuche-tapa-interior { transform: rotateY(180deg); }
+
+.estuche-carta {
+  position: absolute;
+  z-index: 2;
+  top: 19%;
+  left: 21%;
+  width: 58%;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6%) scale(0.97);
+  transition: opacity 550ms ease, transform 700ms ease, filter 700ms ease, visibility 0s 700ms;
+}
+.estuche-escena[data-estado='abierto'] .estuche-carta {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-3%) scale(1);
+  filter: drop-shadow(0 0 0.8rem #e5b76688);
+  transition-delay: 0s;
+}
+.estuche-carta-giro {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 750ms ease-in-out;
+}
+.carta-invertida .estuche-carta-giro { transform: rotateY(180deg); }
+.estuche-cara {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.estuche-cara-trasera { transform: rotateY(180deg); }
+
+/* Posiciones relativas al PNG (1024 × 1536): tres áreas libres separadas
+   por filetes ornamentales; el sello inferior derecho queda despejado. */
+.estuche-cara-trasera { container-type: inline-size; }
+.carta-reverso-contenido {
+  position: absolute;
+  inset: 0;
+  color: #512d1b;
+  font-family: Georgia, 'Times New Roman', serif;
+  text-align: center;
+  pointer-events: none;
+}
+.carta-reverso-identidad,
+.carta-reverso-descripcion,
+.carta-reverso-hitos,
+.carta-reverso-pie {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+.carta-reverso-identidad {
+  top: 25%;
+  left: 13%;
+  width: 74%;
+  height: 13%;
+  gap: 2cqw;
+  font-size: 5.4cqw;
+  line-height: 1.1;
+  font-weight: bold;
+}
+.carta-reverso-identidad span:last-child { font-size: 4.3cqw; font-weight: normal; }
+.carta-reverso-descripcion {
+  top: 41.5%;
+  left: 12%;
+  width: 76%;
+  height: 14%;
+  font-size: 3.75cqw;
+  line-height: 1.23;
+}
+.carta-reverso-hitos {
+  top: 61%;
+  left: 11%;
+  width: 62%;
+  height: 13%;
+  gap: 2cqw;
+  font-size: 4cqw;
+  line-height: 1.18;
+}
+.carta-reverso-pie {
+  top: 87%;
+  left: 19%;
+  width: 62%;
+  height: 6%;
+  font-size: 5cqw;
+  font-weight: bold;
+  letter-spacing: 0.03em;
+}
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* La misma carta se traslada a esta capa, fuera del contexto 3D de la base.
+   El ancla invisible permite medir su posición de regreso sin duplicar imágenes. */
+.estuche-carta-ancla {
+  position: absolute;
+  top: 19%;
+  left: 21%;
+  width: 58%;
+  aspect-ratio: 2 / 3;
+  transform: translateY(-3%);
+  pointer-events: none;
+}
+.presentacion-carta {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  pointer-events: none;
+}
+.presentacion-carta[hidden] { display: none; }
+.presentacion-velo {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 7, 14, 0.74);
+}
+.presentacion-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.5rem 1rem;
+}
+.presentacion-encuadre {
+  width: min(560px, 46dvh, calc(66.67dvh - 6rem), calc(100vw - 2rem));
+  aspect-ratio: 2 / 3;
+}
+.estuche-carta.en-presentacion {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  filter: drop-shadow(0 0 1.1rem #e5b76688);
+  transition: none;
+  pointer-events: auto;
+}
+.presentacion-informacion {
+  color: #f4ecda;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 300ms ease, visibility 0s 300ms;
+}
+.presentacion-informacion.visible {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.presentacion-informacion p, .presentacion-informacion h2 { margin: 0.1rem 0; }
+.presentacion-etiqueta { color: #e5b766; font-size: 0.78rem; letter-spacing: 0.12em; }
+.presentacion-informacion h2 { font-size: clamp(1.1rem, 2.5vw, 1.6rem); }
+.presentacion-informacion p:nth-of-type(2) { color: #e9d7b8; font-size: 0.9rem; }
+.presentacion-informacion button {
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #b89150;
+  background: #102735;
+  color: #f4ecda;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.presentacion-informacion button:hover:not(:disabled) { background: #1a3a4b; }
+.presentacion-informacion .recompensa-mensaje { color: #e9d7b8; font-size: 0.85rem; }
+
+.prueba-controles {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  max-width: 46rem;
+  margin: 0.6rem auto 0;
+}
+.prueba-aviso { flex-basis: 100%; margin: 0; color: #e5b766; font-size: 0.8rem; letter-spacing: 0.08em; }
+.prueba-controles button {
+  min-height: 2.65rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #b89150;
+  background: #102735;
+  color: #f4ecda;
+  cursor: pointer;
+}
+.prueba-controles button:hover:not(:disabled) { background: #1a3a4b; }
+.prueba-controles button:disabled { opacity: 0.52; cursor: not-allowed; }
+.prueba-estado { flex-basis: 100%; margin: 0.1rem; color: #e5b766; }
+.prueba-nota { max-width: 54ch; margin: 1rem auto 0; color: #e9d7b8; font-size: 0.86rem; }
+
+.estuche-escena.sin-transicion .estuche-tapa,
+.estuche-escena.sin-transicion .estuche-carta,
+.estuche-escena.sin-transicion .estuche-carta-giro { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .estuche-tapa, .estuche-carta, .estuche-carta-giro, .presentacion-informacion { transition: none; }
+}
+@media (max-width: 430px) {
+  .prueba { padding-inline: 0.5rem; }
+  .prueba-cabecera p:last-child { font-size: 0.85rem; }
+  .prueba-controles { gap: 0.35rem; }
+  .prueba-controles button { font-size: 0.85rem; padding-inline: 0.5rem; }
+}
+
+/* La recompensa pública usa la misma escena; solo cambia su envoltorio.
+   Los controles técnicos pertenecen exclusivamente a /pruebas/estuche.html. */
+.recompensa-publica {
+  min-height: 100vh;
+  margin: 0 calc(-1 * clamp(1rem, 1.5vw, 1.75rem));
+  background: radial-gradient(ellipse at 50% 35%, #1b3140, #061725 72%);
+}
+.recompensa-publica .prueba { background: transparent; }
+.recompensa-publica .prueba-cabecera { padding: clamp(1rem, 4vw, 3rem) 0; }
+.recompensa-publica .prueba h1 { max-width: 24ch; margin: 0.8rem auto; }
+.recompensa-controles { display: grid; justify-items: center; gap: 0.7rem; margin: 1rem auto; }
+.recompensa-controles button {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid #b89150;
+  background: #102735;
+  color: #f4ecda;
+  cursor: pointer;
+}
+.recompensa-controles button:disabled { opacity: 0.5; cursor: not-allowed; }
+.recompensa-publica { animation: llegada-recompensa 500ms ease-out both; }
+@keyframes llegada-recompensa {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recompensa-publica { animation: none; }
+}

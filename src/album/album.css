@@ -1,0 +1,345 @@
+.album {
+  --oro: #c6a266;
+  --oro-claro: #e5c78d;
+  --crema: #f4ecda;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  margin: 0 calc(-1 * clamp(1rem, 1.5vw, 1.75rem));
+  padding: 0 clamp(1rem, 4vw, 4rem) clamp(3rem, 6vw, 7rem);
+  overflow: clip;
+  color: var(--crema);
+  background:
+    radial-gradient(ellipse 43% 25% at 50% 6%, #b68a4530, transparent 92%),
+    radial-gradient(ellipse 65% 55% at 51% 46%, #173343 0%, transparent 85%),
+    radial-gradient(ellipse 80% 90% at 50% 47%, transparent 35%, #010a13 100%),
+    #061725;
+}
+/* La trama es CSS, no un recurso histórico ni una imagen ajena. */
+.album::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0.15;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(35deg, transparent 0 3px, #d8bb7e10 3px 4px, transparent 4px 8px),
+    repeating-linear-gradient(140deg, transparent 0 5px, #0009 5px 6px, transparent 6px 11px);
+}
+.album::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 1.5rem clamp(0.75rem, 2vw, 2.5rem);
+  pointer-events: none;
+  border: 1px solid #ab895038;
+  background:
+    linear-gradient(var(--oro), var(--oro)) top left / 3.5rem 1px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) top left / 1px 3.5rem no-repeat,
+    linear-gradient(var(--oro), var(--oro)) top right / 3.5rem 1px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) top right / 1px 3.5rem no-repeat,
+    linear-gradient(var(--oro), var(--oro)) bottom left / 3.5rem 1px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) bottom left / 1px 3.5rem no-repeat,
+    linear-gradient(var(--oro), var(--oro)) bottom right / 3.5rem 1px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) bottom right / 1px 3.5rem no-repeat;
+  opacity: 0.65;
+}
+.album a:focus-visible, .album button:focus-visible {
+  outline: 3px solid var(--oro-claro);
+  outline-offset: 5px;
+}
+.album-floritura { display: block; width: 100%; height: 100%; }
+.album-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem 1.5rem;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: clamp(1.6rem, 2.5vw, 2.5rem) 0 1rem;
+  border-bottom: 1px solid #b08a5166;
+}
+/* La entrada sucede una sola vez por vista; nunca hay animación perpetua. */
+.album-cabecera, .album-contenido { animation: album-aparecer 450ms ease-out both; }
+.album-contenido { animation-delay: 80ms; }
+@keyframes album-aparecer {
+  from { opacity: 0; transform: translateY(0.35rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.album-marca {
+  align-self: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.23em;
+  color: var(--oro-claro);
+  text-decoration: none;
+}
+.album-marca:hover, .album-volver:hover { color: #fff3d0; }
+.album-cabecera-identidad {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.7rem, 2vw, 1.5rem);
+  min-width: 0;
+}
+.album-cabecera-ornamento { width: 3rem; height: 1.2rem; flex: none; color: var(--oro); }
+.album h1 { margin: 0; font-weight: normal; text-wrap: balance; }
+.album-cabecera h1 { font-size: clamp(1.55rem, 2.4vw, 2.2rem); line-height: 1.15; letter-spacing: 0.06em; }
+.album-subtitulo { margin: 0.2rem 0 0; color: #dfcfb2; font-size: clamp(0.85rem, 1.2vw, 1rem); }
+.album-contenido { max-width: 82rem; margin: 0 auto; }
+.album-progreso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  border: 1px solid #c6a26670;
+  border-radius: 50% / 35%;
+  background: radial-gradient(ellipse, #493a27 0%, #122b36 76%);
+  color: #f4ecda;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 0.7rem 1.5rem #0006, inset 0 0 0 3px #071924;
+}
+.album-progreso-numero { font-size: 1.35rem; color: var(--oro-claro); line-height: 1; }
+.album-lista {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.7rem, 1.8vw, 1.7rem);
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+}
+.album-hueco { min-width: 0; }
+.album-pieza {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  height: 100%;
+  padding: clamp(0.3rem, 0.8vw, 0.55rem) 0.2rem 0.5rem;
+  color: var(--crema);
+  text-align: center;
+  text-decoration: none;
+  background:
+    radial-gradient(ellipse 55% 35% at 50% 35%, #c5a26b1b, transparent 100%),
+    linear-gradient(to bottom, transparent 0 71%, #a8894f20 72%, transparent 73%);
+}
+.album-pieza::after {
+  content: '';
+  width: 2.8rem;
+  height: 0.6rem;
+  border-top: 1px solid #b08a51;
+  border-bottom: 1px solid #b08a51;
+  transform: skewX(-25deg);
+  opacity: 0.75;
+}
+.album-imagen, .album-silueta {
+  display: grid;
+  place-items: center;
+  width: min(100%, 13rem);
+  aspect-ratio: 2 / 3;
+  flex: none;
+}
+.album-imagen {
+  filter: drop-shadow(0 0.9rem 0.9rem #0009);
+  transition: transform 350ms ease, filter 350ms ease;
+}
+.album-imagen img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.album-pieza:hover .album-imagen, .album-pieza:focus-visible .album-imagen {
+  transform: translateY(-0.4rem);
+  filter: drop-shadow(0 1rem 1.2rem #000b) drop-shadow(0 0 0.4rem #e4bb7655);
+}
+.album-inscripcion { display: block; font-size: clamp(0.9rem, 1.25vw, 1.1rem); line-height: 1.25; }
+.album-inscripcion small { display: block; margin-top: 0.25rem; color: var(--oro-claro); font-size: 0.75em; letter-spacing: 0.07em; text-transform: uppercase; }
+.album-bloqueada { color: #decdae; }
+.album-bloqueada .album-inscripcion small { color: #d0b783; }
+.album-silueta {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #8c744a;
+  outline: 1px solid #7f693e70;
+  outline-offset: -0.45rem;
+  background: radial-gradient(ellipse at 50% 40%, #28414b, #081a26 73%);
+  box-shadow: inset 0 0 2rem #010a12, 0 0.8rem 1rem #0007;
+}
+.album-silueta::before {
+  content: '';
+  width: 60%;
+  height: 72%;
+  margin-top: 23%;
+  opacity: 0.45;
+  background: radial-gradient(circle at 50% 19%, #728080 0 15%, transparent 15.8%),
+    radial-gradient(ellipse at 50% 96%, #728080 0 50%, transparent 51%);
+  filter: blur(1px);
+}
+.album-silueta::after {
+  content: '';
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 0.5rem;
+  height: 0.65rem;
+  border: 1px solid #bfa578;
+  border-radius: 1px;
+  box-shadow: 0 -0.3rem 0 -0.13rem #bfa578;
+}
+.album-reserva .album-silueta { opacity: 0.72; }
+.album-contenido-detalle { padding-top: 1.75rem; }
+.album-volver { display: inline-flex; gap: 0.55rem; min-height: 2.75rem; align-items: center; color: var(--oro-claro); text-decoration: underline; text-underline-offset: 0.25rem; }
+.album-detalle {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+  padding: clamp(0.7rem, 2vw, 1.5rem);
+  background: radial-gradient(ellipse at 20% 28%, #af87411b, transparent 58%), #071b29a8;
+  border-top: 1px solid #b08a5166;
+  border-bottom: 1px solid #b08a5166;
+}
+.album-carta-columna { min-width: 0; text-align: center; }
+.album-carta-escenario {
+  padding: clamp(0.5rem, 1.5vw, 1rem);
+  perspective: 1600px;
+  background: radial-gradient(ellipse at center, #a7804242, transparent 70%);
+}
+.album-carta {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  filter: drop-shadow(0 1rem 1rem #0009);
+}
+.album-carta-giro {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 750ms ease-in-out;
+}
+.album-carta.invertida .album-carta-giro { transform: rotateY(180deg); }
+.album-cara { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.album-cara img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.album-reverso { transform: rotateY(180deg); container-type: inline-size; }
+.album-reverso-texto { position: absolute; inset: 0; color: #512d1b; text-align: center; pointer-events: none; }
+.album-reverso-identidad, .album-reverso-descripcion, .album-reverso-hitos, .album-reverso-pie {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+}
+.album-reverso-identidad { top: 25%; left: 13%; width: 74%; height: 13%; gap: 2cqw; font-size: 5.4cqw; line-height: 1.1; font-weight: bold; }
+.album-reverso-identidad span:last-child { font-size: 4.3cqw; font-weight: normal; }
+.album-reverso-descripcion { top: 41.5%; left: 12%; width: 76%; height: 14%; font-size: 3.75cqw; line-height: 1.23; }
+.album-reverso-hitos { top: 61%; left: 11%; width: 62%; height: 13%; gap: 2cqw; font-size: 4cqw; line-height: 1.18; }
+.album-reverso-pie { top: 87%; left: 19%; width: 62%; height: 6%; font-size: 5cqw; font-weight: bold; letter-spacing: 0.03em; }
+.album-ayuda { font-size: 0.85rem; color: #dfcfb2; }
+.album-ficha {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(0.7rem, 1.7vw, 1.2rem);
+  border: 1px solid #b08a5170;
+  background: #0d2532e6;
+  box-shadow: inset 0 0 0 1px #c6a2661c;
+}
+.album-ficha h1 {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #b08a5166;
+  color: var(--oro-claro);
+  font-size: clamp(0.95rem, 1.4vw, 1.12rem);
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+}
+.album-biografia-lectura {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-color: var(--oro) #0d2532;
+  border-block: 1px solid #b08a514d;
+}
+.album-biografia-contenido, .album-biografia-medidor {
+  padding: 0.65rem 0.2rem;
+  font-size: clamp(0.95rem, 1.25vw, 1.05rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.album-biografia-medidor {
+  position: absolute;
+  left: clamp(0.7rem, 1.7vw, 1.2rem);
+  right: clamp(0.7rem, 1.7vw, 1.2rem);
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.album-biografia-contenido p, .album-biografia-medidor p { margin: 0 0 0.7rem; }
+.album-biografia-contenido h3, .album-biografia-medidor h3 {
+  margin: 0.35rem 0 0.8rem;
+  color: var(--oro-claro);
+  font-size: 1.1em;
+  line-height: 1.3;
+  font-weight: normal;
+  border-bottom: 1px solid #b08a5166;
+  padding-bottom: 0.4rem;
+}
+.album-biografia-contenido .album-biografia-cierre, .album-biografia-medidor .album-biografia-cierre { color: var(--oro-claro); font-weight: bold; }
+.album-biografia-contenido a, .album-biografia-medidor a { display: block; width: fit-content; margin: 0 0 0.7rem; color: var(--oro-claro); text-underline-offset: 0.2rem; }
+.album-biografia-navegacion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 3.4rem;
+  border-top: 1px solid #b08a5166;
+}
+.album-biografia-navegacion button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #b08a51;
+  background: #152d3a;
+  color: var(--crema);
+  font: inherit;
+  cursor: pointer;
+}
+.album-biografia-navegacion button:disabled { opacity: 0.5; cursor: not-allowed; }
+.album-biografia-navegacion button:not(:disabled):hover { background: #264350; }
+.album-pagina-estado { color: var(--oro-claro); font-size: 0.85rem; text-align: center; }
+@keyframes album-pagina-aparecer { from { opacity: 0; } to { opacity: 1; } }
+.album-pagina-entrando { animation: album-pagina-aparecer 240ms ease-out; }
+@media (max-width: 950px) { .album-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .album-detalle { grid-template-columns: minmax(0, 1fr); }
+  .album-carta-columna { width: min(100%, 24rem); margin: 0 auto; }
+  .album-ficha { height: clamp(28rem, 70dvh, 42rem); }
+}
+@media (max-width: 600px) {
+  .album-biografia-contenido, .album-biografia-medidor { font-size: 1rem; }
+  .album-pagina-estado { font-size: 0.75rem; }
+  .album::after { opacity: 0.35; }
+  .album-cabecera { flex-wrap: wrap; padding-top: 1.8rem; }
+  .album-progreso { margin-left: auto; }
+  .album-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+  .album-imagen, .album-silueta { width: min(100%, 11rem); }
+  .album-pieza { padding-inline: 0; }
+  .album-inscripcion { font-size: 0.9rem; }
+  .album-silueta::after { top: 0.55rem; right: 0.55rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .album-pagina-entrando { animation: none; }
+  .album-cabecera, .album-contenido { animation: none; }
+  .album-imagen, .album-carta-giro { transition: none; }
+  .album-pieza:hover .album-imagen, .album-pieza:focus-visible .album-imagen { transform: none; }
+}

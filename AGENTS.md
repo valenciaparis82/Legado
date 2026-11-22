@@ -47,11 +47,11 @@ El usuario recorrerá un prólogo histórico interactivo, con escenas narrativas
 
 ## Flujo de trabajo autónomo
 
-- La solicitud del propietario autoriza las modificaciones ordinarias necesarias **dentro del alcance solicitado**. El coordinador analiza, organiza y delega en `desarrollador-legado` las tareas que requieren crear o modificar archivos; después revisa el resultado. No envía código ni documentos para que el propietario los copie o guarde manualmente.
-- `/feature` analiza, planifica brevemente, implementa mediante el desarrollador, verifica y documenta en una misma solicitud. `/design` crea o actualiza mediante el desarrollador la especificación Markdown de una pantalla; no implementa su HTML, CSS o JavaScript.
-- No se exige una segunda aprobación rutinaria si la tarea y el diseño aplicable ya están suficientemente definidos y autorizados. Si falta una decisión visual importante, se pregunta antes de inventarla o implementarla.
+- El agente principal `legado` analiza, presenta un plan detallado y **espera la aprobación explícita del propietario antes de escribir**. La solicitud inicial no equivale a la aprobación del plan. Una vez aprobado, planifica y ejecuta directamente en la misma sesión, sin delegar en subagentes ni pedir una segunda aprobación rutinaria para las operaciones ordinarias comprendidas en el plan. No envía código ni documentos para que el propietario los copie o guarde manualmente.
+- `/feature` propone el plan y espera su aprobación antes de implementar, verificar y documentar. `/design` propone la especificación y espera su aprobación antes de crear o actualizar su Markdown; nunca implementa HTML, CSS o JavaScript. La autorización de la migración de agentes no aprueba desarrollar el prólogo ni modificar la portada.
+- Si falta una decisión visual, histórica o técnica importante, se consulta antes de inventarla o ejecutarla. Cambios fuera del plan necesitan nueva aprobación.
 - La autonomía no amplía los permisos técnicos de las herramientas: hay que solicitar confirmación para eliminar archivos o datos importantes, instalar dependencias nuevas, modificar configuraciones críticas, cambiar significativamente la arquitectura, ejecutar operaciones Git destructivas o contradecir un diseño visual aprobado. Si una operación está denegada por permisos, se informa del bloqueo; no se elude con otra herramienta.
-- El desarrollador registra automáticamente las tareas relevantes y el uso de IA en `docs/MEMORY.md`; el coordinador comprueba esa actualización antes de cerrar la tarea.
+- `legado` registra directamente las tareas relevantes y el uso de IA en `docs/MEMORY.md` y comprueba esa actualización antes de cerrar la tarea. Los agentes antiguos permanecen solo para validación temporal de la migración y no deben usarse para nuevos encargos.
 
 ## Normas de desarrollo
 
@@ -60,7 +60,7 @@ El usuario recorrerá un prólogo histórico interactivo, con escenas narrativas
 - Aplicar principios SOLID y separación de responsabilidades cuando corresponda, evitando sobreingeniería.
 - No implementar funcionalidades adicionales sin autorización.
 - Antes de cambios importantes, explicar el plan.
-- No eliminar archivos o datos importantes ni modificar configuraciones críticas sin consultar. Tampoco instalar dependencias, alterar significativamente la arquitectura ni ejecutar operaciones Git destructivas sin confirmación.
+- Una eliminación importante solo queda autorizada si el plan nombra explícitamente los archivos y su impacto y el propietario la aprueba; en otro caso, pedir confirmación específica. No modificar configuraciones críticas, instalar dependencias, alterar significativamente la arquitectura ni ejecutar operaciones Git destructivas sin confirmación específica. No realizar commits, pushes ni tags sin autorización expresa.
 - Verificar las funcionalidades y comprobar los errores antes de dar una tarea por terminada.
 - Explicar al propietario del proyecto qué se ha implementado y cómo funciona.
 - Mantener el proyecto preparado para utilizar Git y GitHub.
