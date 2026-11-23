@@ -4,6 +4,7 @@ import { crearSala01, iniciarSala01 } from './prologo/escena-01.js'
 import { crearAlbum, iniciarAlbum } from './album/album.js'
 import { crearEstuche, iniciarEstuche } from './estuche/estuche.js'
 import { concluirYGuardar } from './prologo/recompensa.js'
+import { crearExplorador } from './salas/explorador.js'
 
 const portada = `
   <header class="cabecera">
@@ -14,7 +15,7 @@ const portada = `
     <nav aria-label="Navegación principal">
       <ul class="navegacion">
         <li><span aria-current="page">Inicio</span></li>
-        <li><span>Explorar <small>Próximamente</small></span></li>
+        <li><a href="#/salas">Explorar</a></li>
         <li><a href="#/album">Mi álbum</a></li>
       </ul>
     </nav>
@@ -93,6 +94,7 @@ function concluirPrologo() {
 
 function mostrarVista() {
   const esSala = window.location.hash === '#/prologo/sala-01'
+  const rutaSalas = window.location.hash === '#/salas'
   const rutaAlbum = window.location.hash.match(/^#\/album(?:\?(.*))?$/)
   const rutaRecompensa = window.location.hash === '#/recompensa/isabel-i'
   if (rutaRecompensa && !ceremoniaEnCurso) {
@@ -108,11 +110,12 @@ function mostrarVista() {
   limpiarEstuche = () => {}
   if (!rutaRecompensa) ceremoniaEnCurso = false
   document.title = esSala ? 'Sala 01 · Dos coronas, un destino — LEGADO'
+    : rutaSalas ? 'Las salas de la historia — LEGADO'
     : rutaAlbum ? 'Mi álbum — LEGADO'
       : rutaRecompensa ? 'Primer legado · Isabel I — LEGADO' : 'LEGADO'
   document.body.classList.toggle('en-prologo', esSala)
   document.body.classList.toggle('en-album', Boolean(rutaAlbum))
-  app.innerHTML = esSala ? crearSala01() : rutaAlbum ? crearAlbum(idAlbum)
+  app.innerHTML = esSala ? crearSala01() : rutaSalas ? crearExplorador() : rutaAlbum ? crearAlbum(idAlbum)
     : rutaRecompensa ? `<div class="recompensa-publica"><main class="prueba">
       <header class="prueba-cabecera">
         <p class="prueba-marca">LEGADO</p>
