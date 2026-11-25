@@ -1,9 +1,11 @@
 import './style.css'
 import ilustracion from '../images/Mapa náutico y galeón al atardecer.png'
 import { crearSala01, iniciarSala01 } from './prologo/escena-01.js'
+import { crearSala02, iniciarSala02 } from './prologo/escena-02.js'
 import { crearAlbum, iniciarAlbum } from './album/album.js'
 import { crearEstuche, iniciarEstuche } from './estuche/estuche.js'
 import { concluirYGuardar } from './prologo/recompensa.js'
+import { obtenerDesbloqueadas } from './coleccion/coleccion.js'
 import { crearExplorador } from './salas/explorador.js'
 
 const portada = `
@@ -79,11 +81,12 @@ function concluirPrologo() {
     const primeraVez = concluirYGuardar('isabel-i')
     if (!primeraVez) {
       app.querySelector('.sala-album-fin').hidden = false
+      app.querySelector('.sala-continuar-fin').hidden = false
       app.querySelector('.sala-aviso-texto').textContent = 'Prólogo concluido. Isabel I ya está en tu colección.'
       return true
     }
     // Guardado confirmado ANTES de navegar: cerrar durante la ceremonia no pierde la carta.
-    ceremoniaEnCurso = true
+    ceremoniaEnCurso = 'isabel-i'
     window.location.hash = '#/recompensa/isabel-i'
     return true
   } catch {
@@ -92,13 +95,33 @@ function concluirPrologo() {
   }
 }
 
+function reclamarBoabdil() {
+  // El controlador del consejo valida escucha y tres aciertos antes de llamar.
+  // El guardado precede a la ruta: una recarga no pierde el legado obtenido.
+  const primeraVez = concluirYGuardar('boabdil')
+  if (!primeraVez) return false
+  ceremoniaEnCurso = 'boabdil'
+  window.location.hash = '#/recompensa/boabdil'
+  return true
+}
+
 function mostrarVista() {
   const esSala = window.location.hash === '#/prologo/sala-01'
+  const esSala02 = window.location.hash === '#/prologo/sala-02'
   const rutaSalas = window.location.hash === '#/salas'
   const rutaAlbum = window.location.hash.match(/^#\/album(?:\?(.*))?$/)
-  const rutaRecompensa = window.location.hash === '#/recompensa/isabel-i'
-  if (rutaRecompensa && !ceremoniaEnCurso) {
-    window.location.replace('/#/album?carta=isabel-i')
+  const idRecompensa = ['isabel-i', 'boabdil']
+    .find((id) => window.location.hash === `#/recompensa/${id}`)
+  const rutaRecompensa = Boolean(idRecompensa)
+  if (rutaRecompensa && ceremoniaEnCurso !== idRecompensa) {
+    let destino = '#/album'
+    if (idRecompensa === 'isabel-i') destino = '#/album?carta=isabel-i'
+    else {
+      try {
+        if (obtenerDesbloqueadas().includes('boabdil')) destino = '#/album?carta=boabdil'
+      } catch { /* El álbum mostrará el error de almacenamiento existente. */ }
+    }
+    window.location.replace(`/${destino}`)
     return
   }
   const idAlbum = rutaAlbum ? new URLSearchParams(rutaAlbum[1] || '').get('carta') : null
@@ -110,24 +133,29 @@ function mostrarVista() {
   limpiarEstuche = () => {}
   if (!rutaRecompensa) ceremoniaEnCurso = false
   document.title = esSala ? 'Sala 01 · Dos coronas, un destino — LEGADO'
+    : esSala02 ? 'Sala 02 · La conquista de Granada — LEGADO'
     : rutaSalas ? 'Las salas de la historia — LEGADO'
     : rutaAlbum ? 'Mi álbum — LEGADO'
-      : rutaRecompensa ? 'Primer legado · Isabel I — LEGADO' : 'LEGADO'
+       : rutaRecompensa ? `${idRecompensa === 'isabel-i' ? 'Primer legado · Isabel I' : 'Legado épico · Boabdil'} — LEGADO` : 'LEGADO'
   document.body.classList.toggle('en-prologo', esSala)
+  document.body.classList.toggle('en-sala-02', esSala02)
   document.body.classList.toggle('en-album', Boolean(rutaAlbum))
-  app.innerHTML = esSala ? crearSala01() : rutaSalas ? crearExplorador() : rutaAlbum ? crearAlbum(idAlbum)
+  app.innerHTML = esSala ? crearSala01() : esSala02 ? crearSala02() : rutaSalas ? crearExplorador() : rutaAlbum ? crearAlbum(idAlbum)
     : rutaRecompensa ? `<div class="recompensa-publica"><main class="prueba">
       <header class="prueba-cabecera">
         <p class="prueba-marca">LEGADO</p>
-        <h1 tabindex="-1">HAS DESCUBIERTO TU PRIMER LEGADO</h1>
-        <p>Isabel I de Castilla</p>
+        <h1 tabindex="-1">${idRecompensa === 'isabel-i' ? 'HAS DESCUBIERTO TU PRIMER LEGADO' : 'HAS DESCUBIERTO UN NUEVO LEGADO'}</h1>
+        <p>${idRecompensa === 'isabel-i' ? 'Isabel I de Castilla' : 'Boabdil · Muhammad XII'}</p>
       </header>
-      ${crearEstuche('isabel-i')}
+      ${crearEstuche(idRecompensa)}
     </main></div>` : portada
   if (esSala) limpiarSala = iniciarSala01(app, concluirPrologo)
+  // Sala 02 devuelve el controlador del reproductor, no una función de limpieza.
+  // El audio se pausa arriba y sus escuchas quedan en el DOM que se desmonta.
+  if (esSala02) iniciarSala02(app, reclamarBoabdil)
   if (rutaAlbum) iniciarAlbum(app)
   if (rutaRecompensa) limpiarEstuche = iniciarEstuche(app, {
-    id: 'isabel-i', alAlbum: (id) => {
+    id: idRecompensa, alAlbum: (id) => {
       ceremoniaEnCurso = false
       window.location.hash = `#/album?carta=${encodeURIComponent(id)}`
     },

@@ -308,8 +308,13 @@
 .sala-concluir[hidden] { display: none; }
 .sala-concluir:disabled { opacity: 0.55; cursor: not-allowed; }
 .sala-concluir:not(:disabled):hover { background: #e5b766; }
-.sala-album-fin { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; }
-.sala-album-fin[hidden] { display: none; }
+.sala-album-fin, .sala-continuar-fin {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+}
+.sala-album-fin[hidden], .sala-continuar-fin[hidden] { display: none; }
 .sala-concluir-error { color: #f4d1a7; margin: 0.4rem 0 0; font-size: 0.85rem; }
 .sala-concluir-error[hidden] { display: none; }
 .sala-01.aviso-activo .sala-contenido {

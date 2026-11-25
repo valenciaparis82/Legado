@@ -250,16 +250,24 @@ button:focus-visible { outline: 3px solid #f4ecda; outline-offset: 4px; }
 .presentacion-etiqueta { color: #e5b766; font-size: 0.78rem; letter-spacing: 0.12em; }
 .presentacion-informacion h2 { font-size: clamp(1.1rem, 2.5vw, 1.6rem); }
 .presentacion-informacion p:nth-of-type(2) { color: #e9d7b8; font-size: 0.9rem; }
-.presentacion-informacion button {
+.presentacion-acciones {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin-top: 0.35rem;
+}
+.presentacion-informacion :is(button, .accion-continuar-historia) {
   padding: 0.45rem 0.85rem;
   border: 1px solid #b89150;
   background: #102735;
   color: #f4ecda;
+  font: inherit;
   cursor: pointer;
   pointer-events: auto;
+  text-decoration: none;
 }
-.presentacion-informacion button:hover:not(:disabled) { background: #1a3a4b; }
+.presentacion-informacion :is(button, .accion-continuar-historia):hover:not(:disabled) { background: #1a3a4b; }
 .presentacion-informacion .recompensa-mensaje { color: #e9d7b8; font-size: 0.85rem; }
 
 .prueba-controles {

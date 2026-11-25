@@ -47,7 +47,7 @@ export function crearSala01() {
             </figure>
           </div>
           <div class="sala-subtitulos" id="subtitulos-sala" aria-label="Subtítulo actual" aria-live="polite" aria-atomic="true">
-            <p class="sala-subtitulo-actual">Los subtítulos aparecerán al comenzar la visita.</p>
+            <p class="sala-subtitulo-actual"></p>
           </div>
           <section class="sala-visita" aria-labelledby="titulo-visita">
             <audio class="sala-medio" preload="metadata" src="${audio}"></audio>
@@ -117,6 +117,7 @@ export function crearSala01() {
         <p class="sala-aviso-texto">Sigue explorando o concluye el prólogo para descubrir tu primer legado</p>
         <button class="sala-concluir" type="button" disabled>Concluir prólogo</button>
         <a class="sala-album-fin" href="#/album?carta=isabel-i" hidden>Ver en mi álbum</a>
+        <a class="sala-continuar-fin" href="#/prologo/sala-02" hidden>Continuar la historia</a>
         <p class="sala-concluir-error" role="alert" hidden>No se pudo guardar la carta. Comprueba el almacenamiento local y vuelve a intentarlo.</p>
       </aside>
     </div>

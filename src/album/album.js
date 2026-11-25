@@ -3,6 +3,10 @@ import { cartas } from '../coleccion/catalogo.js'
 import { obtenerDesbloqueadas } from '../coleccion/coleccion.js'
 import { imagenesCartas } from '../coleccion/recursos.js'
 import { bloquesBiografia, crearNodoBloque, paginarBloques } from './paginas.js'
+import { biografiaIsabel } from './biografia-isabel.js'
+import { biografiaBoabdil } from './biografia-boabdil.js'
+
+const biografias = { 'isabel-i': biografiaIsabel, boabdil: biografiaBoabdil }
 
 // Motivo vegetal abstracto y simétrico: no representa un blasón histórico.
 const floritura = `
@@ -40,7 +44,7 @@ function ficha(carta) {
       <section class="album-detalle" aria-labelledby="album-ficha-titulo">
         <div class="album-carta-columna">
           <div class="album-carta-escenario">
-            <button class="album-carta" type="button" data-nombre="${carta.nombre}" aria-label="Girar la carta de ${carta.nombre} para ver el reverso" aria-pressed="false">
+             <button class="album-carta" type="button" data-id="${carta.id}" data-nombre="${carta.nombre}" aria-label="Girar la carta de ${carta.nombre} para ver el reverso" aria-pressed="false">
               <span class="album-carta-giro">
                 <span class="album-cara album-anverso"><img src="${imagenes.anverso}" alt="" /></span>
                 <span class="album-cara album-reverso">
@@ -49,7 +53,7 @@ function ficha(carta) {
                     <span class="album-reverso-identidad"><span>${carta.cargo}</span><span>Reinado: ${carta.reinado}</span></span>
                     <span class="album-reverso-descripcion">${carta.descripcion}</span>
                     <span class="album-reverso-hitos">${carta.hitos.map((hito) => `<span>${hito}</span>`).join('')}</span>
-                    <span class="album-reverso-pie">LEGADO · ${carta.rareza.toLocaleUpperCase('es')}</span>
+                     ${carta.id === 'isabel-i' ? `<span class="album-reverso-pie">LEGADO · ${carta.rareza.toLocaleUpperCase('es')}</span>` : ''}
                   </span>
                 </span>
               </span>
@@ -58,8 +62,8 @@ function ficha(carta) {
           <p class="album-ayuda">Pulsa la carta para contemplar la otra cara.</p>
         </div>
         <div class="album-ficha">
-          <h1 id="album-ficha-titulo" tabindex="-1" aria-label="${carta.nombre} · 1451–1504 · Reina de Castilla">ISABEL I · 1451–1504 · REINA DE CASTILLA</h1>
-          <div class="album-biografia-lectura" role="region" aria-label="Biografía de Isabel I, páginas">
+           <h1 id="album-ficha-titulo" tabindex="-1" aria-label="${carta.id === 'isabel-i' ? `${carta.nombre} · 1451–1504 · Reina de Castilla` : `${carta.nombre} · ${carta.nombreHistorico} · ${carta.categoria}`}">${carta.id === 'isabel-i' ? 'ISABEL I · 1451–1504 · REINA DE CASTILLA' : 'BOABDIL · MUHAMMAD XII'}</h1>
+           <div class="album-biografia-lectura" role="region" aria-label="Biografía de ${carta.nombre}, páginas">
             <div class="album-biografia-contenido" tabindex="-1"></div>
           </div>
           <nav class="album-biografia-navegacion" aria-label="Páginas de la biografía">
@@ -90,7 +94,7 @@ function galeria(desbloqueadas) {
                 <span class="album-inscripcion">${carta.nombre}<small>Por descubrir</small></span>
               </div>`}</li>`
         }).join('')}
-        ${Array.from({ length: 3 }, () => `
+         ${Array.from({ length: 2 }, () => `
           <li class="album-hueco album-reserva">
             <div class="album-pieza album-bloqueada" aria-label="Espacio reservado, por descubrir">
               <span class="album-silueta" aria-hidden="true"></span>
@@ -136,10 +140,11 @@ export function iniciarAlbum(raiz) {
       girando = false
     }
   })
-  if (carta.dataset.nombre === 'Isabel I de Castilla') iniciarBiografia(raiz)
+  const id = raiz.querySelector('.album-carta')?.dataset.id
+  if (biografias[id]) iniciarBiografia(raiz, biografias[id])
 }
 
-function iniciarBiografia(raiz) {
+function iniciarBiografia(raiz, biografia) {
   const columna = raiz.querySelector('.album-carta-columna')
   const panel = raiz.querySelector('.album-ficha')
   const lectura = panel.querySelector('.album-biografia-lectura')
@@ -148,7 +153,7 @@ function iniciarBiografia(raiz) {
   const anterior = panel.querySelector('.album-pagina-anterior')
   const siguiente = panel.querySelector('.album-pagina-siguiente')
   const estado = panel.querySelector('.album-pagina-estado')
-  const bloques = bloquesBiografia()
+  const bloques = bloquesBiografia(biografia)
   let paginas = []
   let numero = 0
   let fotograma = null
@@ -162,7 +167,7 @@ function iniciarBiografia(raiz) {
     contenido.replaceChildren(...nodos(paginas[numero]))
     lectura.scrollTop = 0
     const capitulo = bloques[paginas[numero][0].indice].capitulo
-    estado.textContent = `Página ${numero + 1} de ${paginas.length} · ${capitulo === 7 ? 'Fuentes' : `Capítulo ${capitulo + 1}`}`
+    estado.textContent = `Página ${numero + 1} de ${paginas.length} · ${capitulo === biografia.capitulos.length ? 'Fuentes' : biografia.provisional ? 'Introducción provisional' : `Capítulo ${capitulo + 1}`}`
     anterior.disabled = numero === 0
     siguiente.disabled = numero === paginas.length - 1
     // La transición solo afecta al manuscrito, nunca a la carta ni al pie.

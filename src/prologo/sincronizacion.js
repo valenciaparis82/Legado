@@ -8,8 +8,11 @@ export const momentos = [
   { pista: 10, id: 'cierre', etiqueta: 'Una nueva etapa' },
 ]
 
-export function momentoEn(pistas, segundos) {
-  return [...momentos].reverse().find((momento) => segundos >= pistas[momento.pista]?.inicio) ?? momentos[0]
+export function momentoEn(pistas, segundos, momentosVisuales = momentos) {
+  return [...momentosVisuales].reverse().find((momento) => {
+    const inicio = Number.isFinite(momento.inicio) ? momento.inicio : pistas[momento.pista]?.inicio
+    return segundos >= inicio
+  }) ?? momentosVisuales[0]
 }
 
 // Formato limitado al VTT de este proyecto; conserva el texto literal del guion.

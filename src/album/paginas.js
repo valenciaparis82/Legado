@@ -2,17 +2,24 @@ import { biografiaIsabel } from './biografia-isabel.js'
 
 const romanos = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']
 
-export function bloquesBiografia() {
+export function bloquesBiografia(biografia = biografiaIsabel) {
   const bloques = []
-  biografiaIsabel.capitulos.forEach((capitulo, indice) => {
-    bloques.push({ tipo: 'titulo', capitulo: indice, texto: `CAPÍTULO ${romanos[indice]}. ${capitulo.titulo}` })
+  if (biografia.entradilla) {
+    bloques.push({ tipo: 'titulo', capitulo: 0, texto: biografia.titulo })
+    bloques.push({ tipo: 'entradilla', capitulo: 0, texto: biografia.entradilla })
+  }
+  biografia.capitulos.forEach((capitulo, indice) => {
+    bloques.push({ tipo: 'titulo', capitulo: indice, texto: biografia.provisional
+      ? `INTRODUCCIÓN BIOGRÁFICA PROVISIONAL · ${capitulo.titulo}`
+      : biografia.titulosLiterales ? capitulo.titulo : `CAPÍTULO ${romanos[indice]}. ${capitulo.titulo}` })
     capitulo.parrafos.forEach((texto, parrafo) => {
-      bloques.push({ tipo: parrafo === capitulo.parrafos.length - 1 && indice === 6 ? 'cierre' : 'parrafo', capitulo: indice, texto })
+      bloques.push({ tipo: parrafo === capitulo.parrafos.length - 1 && indice === 6 && !biografia.provisional ? 'cierre' : 'parrafo', capitulo: indice, texto })
     })
   })
-  bloques.push({ tipo: 'titulo-fuentes', capitulo: 7, texto: 'FUENTES HISTÓRICAS DE REFERENCIA' })
-  biografiaIsabel.fuentes.forEach(({ nombre, url }) => bloques.push({ tipo: 'enlace', capitulo: 7, texto: nombre, url }))
-  bloques.push({ tipo: 'parrafo', capitulo: 7, texto: biografiaIsabel.notaFuentes })
+  const fuentes = biografia.capitulos.length
+  bloques.push({ tipo: 'titulo-fuentes', capitulo: fuentes, texto: 'FUENTES HISTÓRICAS DE REFERENCIA' })
+  biografia.fuentes.forEach(({ nombre, url }) => bloques.push({ tipo: 'enlace', capitulo: fuentes, texto: nombre, url }))
+  bloques.push({ tipo: 'parrafo', capitulo: fuentes, texto: biografia.notaFuentes })
   return bloques
 }
 
@@ -85,7 +92,7 @@ export function paginarBloques(bloques, cabe) {
 
 export function crearNodoBloque(bloque, pieza, documento = document) {
   const texto = pieza.fin ? bloque.texto.split(' ').slice(pieza.inicio, pieza.fin).join(' ') : bloque.texto
-  const etiquetas = { titulo: 'h3', 'titulo-fuentes': 'h3', parrafo: 'p', cierre: 'p', enlace: 'a' }
+  const etiquetas = { titulo: 'h3', 'titulo-fuentes': 'h3', entradilla: 'p', parrafo: 'p', cierre: 'p', enlace: 'a' }
   const nodo = documento.createElement(etiquetas[bloque.tipo])
   nodo.className = `album-biografia-${bloque.tipo}`
   nodo.textContent = texto

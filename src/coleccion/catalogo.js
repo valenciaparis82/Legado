@@ -12,6 +12,18 @@ export const cartas = [
     descripcion: 'Junto a Fernando II de Aragón, impulsó una profunda transformación política de los reinos peninsulares y sentó las bases de la expansión atlántica castellana.',
     hitos: ['1492 · Conquista de Granada', '1492 · Primer viaje de Colón'],
   },
+  {
+    id: 'boabdil',
+    nombre: 'Boabdil',
+    nombreHistorico: 'Muhammad XII',
+    rareza: 'Épica',
+    categoria: 'Reino nazarí de Granada',
+    fechas: 'Siglo XV',
+    cargo: 'Sultán del reino nazarí de Granada',
+    reinado: 'Finales del siglo XV',
+    descripcion: 'Boabdil, Muhammad XII, fue el último soberano del reino nazarí de Granada. En su nombre se acordó la entrega de la ciudad mediante las Capitulaciones de 1491.',
+    hitos: ['1491 · Capitulaciones para la entrega de Granada'],
+  },
 ]
 
 export const buscarCarta = (id) => cartas.find((carta) => carta.id === id)

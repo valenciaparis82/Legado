@@ -1,0 +1,470 @@
+.en-sala-02 { background: #061725; }
+.en-sala-02 #app { max-width: none; padding: 0; }
+.sala-02 {
+  --sala-oro: #e5b766;
+  --sala-pergamino: #f4ecda;
+  --sala-linea: #94774b;
+  --sala-02-subtitulos-alto: clamp(4.6rem, 9dvh, 6.7rem);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--sala-pergamino);
+  background: radial-gradient(ellipse at 50% 12%, #193846 0%, #061725 62%);
+}
+.sala-02 :is(a, button, input):focus-visible {
+  outline: 3px solid var(--sala-pergamino);
+  outline-offset: 4px;
+}
+.sala-02-cabecera {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.3rem;
+  padding: 0.55rem clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--sala-linea);
+}
+.sala-02-marca { color: var(--sala-oro); letter-spacing: 0.12em; text-decoration: none; }
+.sala-02-indicador { color: var(--sala-oro); font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; }
+.sala-02-volver { justify-self: end; color: var(--sala-oro); font-size: 0.85rem; text-underline-offset: 0.25em; }
+.sala-02-contenido {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) var(--sala-02-subtitulos-alto) auto;
+  min-height: 0;
+  max-width: 112rem;
+  width: 100%;
+  /* El margen vertical automático encogía esta cuadrícula a su contenido y
+     dejaba el escenario cinematográfico con la altura de una franja. */
+  align-self: stretch;
+  margin: 0 auto;
+  padding: clamp(0.55rem, 1.3vw, 1rem) clamp(0.75rem, 3vw, 2.5rem) clamp(0.65rem, 1.4vw, 1rem);
+}
+.sala-02-apertura {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 1rem;
+  align-items: end;
+  padding-bottom: 0.45rem;
+}
+.sala-02-apertura p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--sala-oro);
+  font-size: 0.72rem;
+  font-style: italic;
+}
+.sala-02-apertura h1 {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(1.45rem, 2.6vw, 2.5rem);
+  line-height: 1.1;
+}
+.sala-02-apertura > span { color: var(--sala-oro); font-size: clamp(1rem, 1.7vw, 1.45rem); white-space: nowrap; }
+.sala-02-escenario {
+  --sala-02-marco: clamp(0.3rem, 0.7vw, 0.65rem);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin-top: 0.45rem;
+  padding: var(--sala-02-marco);
+  border: 1px solid var(--sala-linea);
+  background: #030d16;
+  overflow: hidden;
+}
+.sala-02-galeria {
+  position: absolute;
+  inset: var(--sala-02-marco);
+  overflow: hidden;
+  isolation: isolate;
+  background: #091a27;
+}
+.sala-02-galeria img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  filter: brightness(0.82);
+  transform: scale(1);
+  animation-delay: calc(-1 * var(--sala-02-instante, 0s));
+  animation-duration: 18s;
+  animation-fill-mode: both;
+  animation-play-state: paused;
+  animation-timing-function: ease-out;
+  transition: opacity 700ms ease, filter 700ms ease;
+  will-change: opacity, transform;
+}
+.sala-02-galeria[data-momento='mapa'] img[data-escena='mapa'],
+.sala-02-galeria[data-momento='equilibrio'] img[data-escena='mapa'],
+.sala-02-galeria[data-momento='granada'] img[data-escena='granada'],
+.sala-02-galeria[data-momento='boabdil'] img[data-escena='boabdil'],
+.sala-02-galeria[data-momento='rendicion'] img[data-escena='rendicion'],
+.sala-02-galeria[data-momento='capitulaciones'] img[data-escena='capitulaciones'] {
+  opacity: 1;
+  filter: brightness(1);
+}
+.sala-02-galeria[data-momento='fortalezas'] img[data-escena='mapa'] {
+  opacity: 1;
+  filter: brightness(1);
+  animation-name: sala-02-mapa;
+}
+.sala-02-galeria[data-momento='mapa'] img[data-escena='mapa'],
+.sala-02-galeria[data-momento='equilibrio'] img[data-escena='mapa'] { animation-name: sala-02-mapa; }
+.sala-02-galeria[data-momento='granada'] img[data-escena='granada'] { animation-name: sala-02-granada; }
+.sala-02-galeria[data-momento='boabdil'] img[data-escena='boabdil'] { animation-name: sala-02-boabdil; }
+.sala-02-galeria[data-momento='capitulaciones'] img[data-escena='capitulaciones'] { animation-name: sala-02-capitulaciones; }
+.sala-02-galeria[data-momento='rendicion'] img[data-escena='rendicion'] { animation-name: sala-02-rendicion; }
+.sala-02-escenario[data-reproduccion='reproduciendo'] .sala-02-galeria img { animation-play-state: running; }
+/* La audiencia y la reanudación muestran el documento original de la sala,
+   sin alterar el reloj del audio ni el momento que calcula el reproductor. */
+.sala-02[data-consejo='activo'] .sala-02-galeria img,
+.sala-02[data-retomar='true'] .sala-02-galeria img { opacity: 0; }
+.sala-02[data-consejo='activo'] .sala-02-galeria img[data-escena='capitulaciones'],
+.sala-02[data-retomar='true'] .sala-02-galeria img[data-escena='capitulaciones'] { opacity: 1; }
+.sala-02[data-retomar='true'] .sala-02-documento { display: flex; }
+.sala-02[data-consejo='activo'] .sala-02-galeria .sala-02-documento { display: none; }
+.sala-02[data-consejo='activo'] .sala-subtitulo-actual { visibility: hidden; }
+/* La caja conserva la proporción del PNG con object-fit: contain; sus
+   porcentajes se miden sobre la imagen visible, no sobre las bandas laterales. */
+.sala-02-documento {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 177.68cqh);
+  aspect-ratio: 1672 / 941;
+  transform: translate(-50%, -50%);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #332319;
+  font-family: Georgia, 'Times New Roman', serif;
+  text-align: center;
+}
+.sala-02-galeria { container-type: size; }
+.sala-02-galeria[data-momento='capitulaciones'] .sala-02-documento { display: flex; }
+.sala-02-documento-contenido {
+  width: 57%;
+  max-height: 65%;
+  margin: -1% 0 0 -2%;
+}
+.sala-02-documento p { margin: 0; }
+.sala-02-documento-fecha {
+  font-size: clamp(0.55rem, 2.25cqh, 1.1rem);
+  line-height: 1.35;
+  letter-spacing: 0.1em;
+}
+.sala-02-documento h2 {
+  margin: clamp(0.3rem, 2.8cqh, 1.5rem) 0;
+  font-size: clamp(0.75rem, 3.8cqh, 2rem);
+  line-height: 1.2;
+  letter-spacing: 0.045em;
+}
+.sala-02-documento-resumen {
+  font-size: clamp(0.6rem, 3cqh, 1.45rem);
+  line-height: 1.4;
+}
+.sala-02-documento .sala-02-documento-nota {
+  margin-top: clamp(0.3rem, 3cqh, 1.5rem);
+  font-size: clamp(0.55rem, 2.2cqh, 1rem);
+  font-style: italic;
+}
+@keyframes sala-02-mapa {
+  from { transform: scale(1.01) translate3d(0, -1.2%, 0); }
+  to { transform: scale(1.07) translate3d(0, 1.2%, 0); }
+}
+@keyframes sala-02-granada {
+  from { transform: scale(1.01); }
+  to { transform: scale(1.055); }
+}
+@keyframes sala-02-boabdil {
+  from { transform: scale(1.025) translate3d(-0.45%, 0, 0); }
+  to { transform: scale(1.025) translate3d(0.45%, 0, 0); }
+}
+@keyframes sala-02-capitulaciones {
+  from { filter: brightness(0.92) sepia(0.04); }
+  to { filter: brightness(1.08) sepia(0.11); }
+}
+@keyframes sala-02-rendicion {
+  from { transform: scale(1.01); }
+  to { transform: scale(1.05); }
+}
+.sala-02-hitos {
+  position: absolute;
+  right: clamp(0.7rem, 2vw, 2rem);
+  bottom: clamp(0.7rem, 2vw, 1.5rem);
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--sala-pergamino);
+  text-align: right;
+  text-shadow: 0 1px 0 #02090d;
+}
+.sala-02-hito {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  padding: 0.22rem 0.45rem;
+  border-right: 2px solid var(--sala-oro);
+  background: #061725b8;
+  font-size: clamp(0.72rem, 1vw, 0.9rem);
+}
+/* El display de autor no debe prevalecer sobre el atributo hidden de cada hito. */
+.sala-02-hito[hidden] { display: none; }
+.sala-02-hito span { color: var(--sala-oro); }
+.sala-02-subtitulos {
+  block-size: 100%;
+  min-height: 0;
+  margin: 0;
+  padding-block: clamp(0.35rem, 1dvh, 0.65rem);
+  overflow: hidden;
+}
+.sala-02-subtitulos p { max-width: 62rem; }
+.sala-02-subtitulos .sala-02-invitacion {
+  font-size: clamp(0.95rem, 1.35vw, 1.25rem);
+  animation: sala-02-entrada 350ms ease-out both;
+}
+.sala-02-invitacion[hidden] { display: none; }
+@keyframes sala-02-entrada {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.sala-02-examinar,
+.sala-02-introduccion button {
+  border: 1px solid var(--sala-oro);
+  background: #112b3a;
+  color: var(--sala-pergamino);
+  font: inherit;
+  cursor: pointer;
+}
+.sala-02-examinar {
+  padding: 0.6rem 1.3rem;
+  font-size: clamp(1rem, 1.4vw, 1.3rem);
+  letter-spacing: 0.035em;
+}
+.sala-02-examinar:hover,
+.sala-02-introduccion button:not(:disabled):hover { background: #1b4050; }
+.sala-02-examinar[hidden] { display: none; }
+.sala-02-consejo {
+  position: absolute;
+  z-index: 2;
+  inset: var(--sala-02-marco);
+  display: grid;
+  place-items: center;
+  padding: clamp(0.5rem, 1vw, 1rem);
+  background: #06172588;
+}
+.sala-02-consejo[hidden],
+.sala-02-consejo [hidden],
+.sala-02-introduccion .sala-02-al-consejo[hidden] { display: none !important; }
+.sala-02-consejo-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(57rem, 100%);
+  max-height: 100%;
+  min-height: 0;
+  padding: clamp(1rem, 2vw, 1.65rem);
+  border: 1px solid var(--sala-oro);
+  background: #0a2130f2;
+  box-shadow: 0 1.5rem 3rem #02090ddd;
+  animation: sala-02-entrada 350ms ease-out both;
+}
+.sala-02-consejo-cabecera { border-bottom: 1px solid var(--sala-linea); }
+.sala-02-consejo-cabecera p {
+  margin: 0 0 0.3rem;
+  color: var(--sala-oro);
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+}
+.sala-02-consejo-titulo {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.35rem, 2.4vw, 2.2rem);
+  letter-spacing: 0.045em;
+}
+.sala-02-consejo-cuerpo {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem 0.2rem 1rem;
+  scrollbar-color: var(--sala-linea) #0a2130;
+}
+.sala-02-consejo-cuerpo p { line-height: 1.45; }
+.sala-02-consejo-intro p { max-width: 49rem; margin: 0 0 0.75rem; }
+.sala-02-consejo-paso .sala-02-paso-indicador {
+  margin: 0;
+  color: var(--sala-oro);
+  letter-spacing: 0.1em;
+}
+.sala-02-paso-titulo { margin: 0.15rem 0 0.55rem; font-size: clamp(1.3rem, 2vw, 1.7rem); }
+.sala-02-paso-contexto { margin: 0 0 0.7rem; }
+.sala-02-opciones {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+.sala-02-opciones legend { padding: 0 0 0.45rem; color: var(--sala-oro); }
+.sala-02-opcion {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #987e56;
+  background: #f4e7c8;
+  color: #332319;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.sala-02-opcion:has(input:checked) { background: #edd7a9; border-color: #573a1b; }
+.sala-02-opcion:has(input:focus-visible) { outline: 3px solid var(--sala-oro); outline-offset: 2px; }
+.sala-02-opcion input { accent-color: #573a1b; }
+.sala-02-opcion-letra { font-weight: bold; }
+.sala-02-respuesta {
+  margin-top: 0.7rem;
+  padding: 0.35rem 0.8rem;
+  border-left: 3px solid var(--sala-oro);
+  background: #162f3c;
+}
+.sala-02-respuesta p { margin: 0.4rem 0; }
+.sala-02-final-titulo { font-size: clamp(1.3rem, 2vw, 1.8rem); }
+.sala-02-final-acciones { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.sala-02-consejo :is(button, .sala-02-final-acciones a) {
+  display: inline-block;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--sala-oro);
+  background: #112b3a;
+  color: var(--sala-pergamino);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sala-02-consejo :is(button, .sala-02-final-acciones a):hover { background: #1b4050; }
+.sala-02-consejo-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sala-linea);
+}
+.sala-02-salir-consejo { margin-left: auto; }
+.sala-02-consejo-titulo:focus-visible,
+.sala-02-consejo :is(h3, .sala-02-respuesta):focus-visible {
+  outline: 2px solid var(--sala-oro);
+  outline-offset: 3px;
+}
+.sala-02-introduccion {
+  width: min(42rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow: hidden;
+  border: 3px double #735435;
+  background: #f4e7c8;
+  color: #332319;
+  box-shadow: 0 1.5rem 4rem #02090dcc;
+}
+.sala-02-introduccion::backdrop { background: #02090dbb; }
+.sala-02-introduccion h2 {
+  margin: 0 0 0.5rem;
+  color: #332319;
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+}
+.sala-02-introduccion p { line-height: 1.5; }
+.sala-02-introduccion .sala-02-lectura-nota { margin: 0 0 1rem; font-style: italic; }
+.sala-02-introduccion[open] { display: flex; flex-direction: column; }
+.sala-02-paginas { min-height: 0; overflow-y: auto; }
+.sala-02-pagina[hidden] { display: none; }
+.sala-02-pagina-tema { font-size: 0.85rem; letter-spacing: 0.12em; }
+.sala-02-pagina h3 { font-size: clamp(1.3rem, 2.3vw, 1.7rem); }
+.sala-02-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid #735435;
+}
+.sala-02-introduccion button { min-height: 2.75rem; padding: 0.45rem 0.85rem; }
+.sala-02-introduccion button:disabled { opacity: 0.5; cursor: not-allowed; }
+.sala-02-pagina-indicador { min-width: 4.5rem; text-align: center; }
+.sala-02-cerrar { margin-left: auto; }
+.sala-02-al-consejo { margin-left: auto; }
+.sala-02 .sala-02-introduccion :is(button, h3):focus-visible {
+  outline: 3px solid #543018;
+  outline-offset: 2px;
+}
+.sala-02-visita {
+  padding-top: clamp(0.35rem, 0.8dvh, 0.65rem);
+  border-top: 1px solid var(--sala-linea);
+}
+.sala-02-visita .sala-reproductor { margin-top: 0.3rem; }
+.sala-02-visita .sala-reproductor :is(button, .sala-control-subtitulos) { min-height: 2.25rem; }
+.sala-02-visita .sala-barra { flex-basis: 19rem; }
+.sala-02-escenario.sin-transicion .sala-02-galeria img {
+  animation: none;
+  transition: none;
+}
+@media (max-width: 760px), (max-height: 650px) {
+  .sala-02 {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .sala-02-contenido {
+    display: block;
+    padding-bottom: 1.2rem;
+  }
+  .sala-02-escenario {
+    aspect-ratio: auto;
+    height: auto;
+  }
+  .sala-02-galeria { position: relative; inset: auto; aspect-ratio: auto; overflow: visible; container-type: normal; }
+  .sala-02-galeria::before { content: ''; display: block; aspect-ratio: 1672 / 941; }
+  .sala-02-galeria img { height: auto; aspect-ratio: 1672 / 941; }
+  .sala-02-consejo {
+    position: relative;
+    inset: auto;
+    display: block;
+    padding: 0.5rem 0;
+  }
+  .sala-02-consejo-panel { width: 100%; max-height: none; }
+  .sala-02-consejo-cuerpo { overflow: visible; }
+  .sala-02-documento {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: auto;
+    transform: none;
+    padding: 1.2rem 1rem;
+    background: #f4e7c8;
+  }
+  .sala-02-documento-contenido { width: 100%; max-height: none; margin: 0; }
+  .sala-02-documento-fecha { font-size: 0.85rem; }
+  .sala-02-documento h2 { font-size: 1.35rem; }
+  .sala-02-documento-resumen { font-size: 1.1rem; }
+  .sala-02-documento .sala-02-documento-nota { font-size: 0.9rem; }
+  .sala-02-subtitulos { block-size: auto; min-height: 0; }
+  .sala-02-visita { margin-top: 0.45rem; }
+}
+@media (max-width: 600px) {
+  .sala-02-cabecera { grid-template-columns: 1fr auto; }
+  .sala-02-indicador { grid-column: 1 / -1; grid-row: 2; }
+  .sala-02-apertura h1 { font-size: clamp(1.4rem, 7vw, 2rem); }
+  .sala-02-visita .sala-barra { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sala-02-invitacion { animation: none !important; }
+  .sala-02-consejo-panel { animation: none !important; }
+  .sala-02-galeria img {
+    animation: none !important;
+    transform: none;
+    transition: none;
+  }
+}

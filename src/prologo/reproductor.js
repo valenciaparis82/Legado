@@ -7,7 +7,7 @@ function formatoTiempo(segundos) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
-export function iniciarReproductor(contenedor, pistas, alCompletar = () => {}) {
+export function iniciarReproductor(contenedor, pistas, alCompletar = () => {}, momentosVisuales, opciones = {}) {
   const audio = contenedor.querySelector('.sala-medio')
   const principal = contenedor.querySelector('.sala-reproducir')
   const repetir = contenedor.querySelector('.sala-repetir')
@@ -19,8 +19,13 @@ export function iniciarReproductor(contenedor, pistas, alCompletar = () => {}) {
   const subtitulos = contenedor.querySelector('#subtitulos-sala')
   const subtitulo = contenedor.querySelector('.sala-subtitulo-actual')
   const control = contenedor.querySelector('.sala-control-subtitulos')
+  // Sala 02 no comparte las clases estructurales de Sala 01: evita que su
+  // cuadrícula de dos imágenes altere el lienzo cinematográfico superpuesto.
   const galeria = contenedor.querySelector('.sala-galeria')
+    ?? contenedor.querySelector('.sala-02-galeria')
   const escenario = contenedor.querySelector('.sala-escenario')
+    ?? contenedor.querySelector('.sala-02-escenario')
+  const hitos = galeria.querySelectorAll?.('[data-hito-inicio]') ?? []
   let iniciado = false
   let fallo = false
   let posicionElegida = false
@@ -41,12 +46,30 @@ export function iniciarReproductor(contenedor, pistas, alCompletar = () => {}) {
       progreso.setAttribute('aria-valuetext', `${formatoTiempo(posicion)} de ${formatoTiempo(duracion)}`)
     }
     const linea = subtituloEn(pistas, posicion)
-    subtitulo.textContent = linea || (iniciado ? 'Sin texto en este tramo.' : 'Los subtítulos aparecerán al comenzar la visita.')
+    // Las pausas forman parte de la narración: el área conserva su tamaño,
+    // pero no introduce mensajes que no pertenecen a la locución.
+    subtitulo.textContent = linea
     const finalizado = audio.ended || (iniciado && Number.isFinite(duracion)
       && duracion > 0 && posicion >= duracion)
-    const activa = !fallo && !finalizado && (iniciado || posicionElegida)
+    // Solo Sala 02 conserva su última escena al terminar. Sala 01 mantiene
+    // el regreso a la iluminación equilibrada que ya tenía aprobado.
+    const activa = !fallo && ((!finalizado && (iniciado || posicionElegida))
+      || (finalizado && opciones.mantenerMomentoFinal))
     escenario.dataset.visita = activa ? 'activa' : 'inactiva'
-    galeria.dataset.momento = activa ? momentoEn(pistas, posicion).id : 'equilibrio'
+    const momento = momentoEn(pistas, posicion, momentosVisuales)
+    galeria.dataset.momento = activa ? momento.id : 'equilibrio'
+    const inicioMomento = Number.isFinite(momento?.inicio) ? momento.inicio : pistas[momento?.pista]?.inicio ?? 0
+    // El desplazamiento visual usa el reloj del audio, no un temporizador propio.
+    // Al buscar o pausar, la animación queda exactamente en el mismo instante.
+    galeria.style?.setProperty('--sala-02-instante', `${Math.max(0, posicion - inicioMomento)}s`)
+    escenario.dataset.reproduccion = iniciado && !audio.paused && !finalizado && !fallo
+      ? 'reproduciendo' : 'pausada'
+    hitos.forEach((hito) => {
+      hito.hidden = momento.id !== 'fortalezas' || posicion < Number(hito.dataset.hitoInicio)
+    })
+    const descripcion = contenedor.querySelector('.sala-escena-descripcion')
+    if (descripcion && momento) descripcion.textContent = momento.descripcion ?? momento.etiqueta
+    opciones.alActualizar?.({ finalizado })
   }
 
   function actualizarEstado() {
@@ -101,6 +124,15 @@ export function iniciarReproductor(contenedor, pistas, alCompletar = () => {}) {
     escenario.classList.remove('sin-transicion')
   })
   control.addEventListener('click', () => {
+    const esSala02 = subtitulos.classList.contains('sala-02-subtitulos')
+    // En Sala 02 se oculta solo el texto: la fila conserva su alto fijo y el
+    // escenario no cambia de tamaño. Sala 01 mantiene su comportamiento previo.
+    if (esSala02) {
+      subtitulo.hidden = !subtitulo.hidden
+      control.setAttribute('aria-expanded', String(!subtitulo.hidden))
+      control.textContent = subtitulo.hidden ? 'Mostrar subtítulos' : 'Ocultar subtítulos'
+      return
+    }
     subtitulos.hidden = !subtitulos.hidden
     control.setAttribute('aria-expanded', String(!subtitulos.hidden))
     control.textContent = subtitulos.hidden ? 'Mostrar subtítulos' : 'Ocultar subtítulos'
@@ -110,7 +142,7 @@ export function iniciarReproductor(contenedor, pistas, alCompletar = () => {}) {
   audio.addEventListener('timeupdate', actualizarPosicion)
   audio.addEventListener('seeked', () => { seguimiento.salto(); actualizarPosicion() })
   audio.addEventListener('play', () => { iniciado = true; actualizarPosicion(); actualizarEstado() })
-  audio.addEventListener('pause', actualizarEstado)
+  audio.addEventListener('pause', () => { actualizarPosicion(); actualizarEstado() })
   audio.addEventListener('ended', () => {
     actualizarPosicion()
     actualizarEstado()

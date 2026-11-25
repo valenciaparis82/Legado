@@ -26,7 +26,7 @@ export function crearEstuche(id, modoPrueba = false) {
                   <span class="carta-reverso-identidad"><span>${carta.cargo}</span><span>Reinado: ${carta.reinado}</span></span>
                   <span class="carta-reverso-descripcion">${carta.descripcion}</span>
                   <span class="carta-reverso-hitos">${carta.hitos.map((hito) => `<span>${hito}</span>`).join('')}</span>
-                  <span class="carta-reverso-pie">LEGADO · ${carta.rareza.toLocaleUpperCase('es')}</span>
+                   ${id === 'isabel-i' ? `<span class="carta-reverso-pie">LEGADO · ${carta.rareza.toLocaleUpperCase('es')}</span>` : ''}
                 </span>
               </span>
             </span>
@@ -47,7 +47,12 @@ export function crearEstuche(id, modoPrueba = false) {
           <p class="presentacion-etiqueta">NUEVA CARTA DESCUBIERTA</p>
           <h2>${carta.nombre}</h2>
           <p>${carta.rareza.toLocaleUpperCase('es')} · ${carta.categoria}</p>
-          <button class="accion-recompensa" type="button" disabled>${modoPrueba ? 'Guardar en mi colección' : 'Ver en mi álbum'}</button>
+          <div class="presentacion-acciones">
+            <button class="accion-recompensa" type="button" disabled>${modoPrueba ? 'Guardar en mi colección' : 'Ver en mi álbum'}</button>
+             ${modoPrueba ? '' : id === 'isabel-i'
+               ? '<a class="accion-continuar-historia" href="#/prologo/sala-02">Continuar la historia</a>'
+               : '<a class="accion-continuar-historia" href="#/salas">Volver a las salas</a>'}
+          </div>
           <p class="recompensa-mensaje" role="status" aria-live="polite"></p>
         </div>
       </div>

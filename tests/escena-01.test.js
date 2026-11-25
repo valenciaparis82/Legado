@@ -40,11 +40,12 @@ function salaDePrueba(alCompletar) {
     '.sala-repetir', '.sala-silencio', '.sala-progreso', '.sala-tiempo-actual',
     '.sala-tiempo-total', '.sala-estado', '.sala-galeria', '.sala-escenario',
     '.sala-concluir', '.sala-aviso-cierre', '.sala-01', '.sala-album-fin',
-    '.sala-concluir-error',
+    '.sala-continuar-fin', '.sala-concluir-error',
   ].map((selector) => [selector, elemento()]))
   elementos['.sala-concluir'].disabled = true
   elementos['.sala-aviso-cierre'].hidden = true
   elementos['.sala-album-fin'].hidden = true
+  elementos['.sala-continuar-fin'].hidden = true
   elementos['.sala-concluir-error'].hidden = true
   elementos['.sala-medio'] = audio
   const contenedor = {
@@ -215,6 +216,7 @@ test('el aviso contiene un único botón y deja un error de guardado visible', a
   assert.equal((html.match(/class="sala-concluir"/g) ?? []).length, 1)
   assert.match(html, /Tu viaje acaba de comenzar/)
   assert.match(html, /Sigue explorando o concluye el prólogo para descubrir tu primer legado/)
+  assert.match(html, /class="sala-continuar-fin" href="#\/prologo\/sala-02"/)
   assert.match(css, /position: fixed/)
   assert.match(css, /env\(safe-area-inset-bottom\)/)
   assert.match(css, /prefers-reduced-motion: reduce/)

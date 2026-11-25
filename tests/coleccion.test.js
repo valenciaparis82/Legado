@@ -13,13 +13,28 @@ function almacenamiento() {
   }
 }
 
-test('un solo elemento de catálogo, datos históricos y recursos originales', () => {
-  assert.equal(cartas.length, 1)
+test('dos cartas de catálogo con recursos independientes sin sustituir a Isabel', () => {
+  assert.equal(cartas.length, 2)
   assert.equal(cartas[0].id, 'isabel-i')
   assert.equal(cartas[0].categoria, 'Monarquía Hispánica')
+  assert.equal(cartas[1].id, 'boabdil')
+  assert.equal(cartas[1].nombreHistorico, 'Muhammad XII')
+  assert.equal(cartas[1].rareza.toUpperCase(), 'ÉPICA')
+  assert.equal(cartas[1].categoria, 'Reino nazarí de Granada')
   const recursos = readFileSync(new URL('../src/coleccion/recursos.js', import.meta.url), 'utf8')
   assert.match(recursos, /isabelCatolica\/anverso.png/)
   assert.match(recursos, /isabelCatolica\/reverso.png/)
+  assert.match(recursos, /boabdil\/anverso.png/)
+  assert.match(recursos, /boabdil\/reverso.png/)
+})
+
+test('Boabdil se suma permanentemente sin duplicar ni borrar a Isabel', () => {
+  const almacen = almacenamiento()
+  guardarCarta('isabel-i', almacen)
+  assert.equal(guardarCarta('boabdil', almacen), true)
+  assert.equal(guardarCarta('boabdil', almacen), false)
+  assert.equal(almacen.getItem(CLAVE_COLECCION), '["isabel-i","boabdil"]')
+  assert.deepEqual(obtenerDesbloqueadas(almacen), ['isabel-i', 'boabdil'])
 })
 
 test('guardar es idempotente y persiste después de releer el almacenamiento', () => {

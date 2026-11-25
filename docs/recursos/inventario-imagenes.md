@@ -1,6 +1,6 @@
 # Inventario de imágenes de LEGADO
 
-Registro de recursos utilizados en la portada y la Sala 01. **La referencia de composición de la portada fue aportada fuera del proyecto y no es una imagen definitiva de la aplicación.** No se le atribuye una ruta local.
+Registro de recursos utilizados en la portada, las salas y las cartas. **La referencia de composición de la portada fue aportada fuera del proyecto y no es una imagen definitiva de la aplicación.** No se le atribuye una ruta local.
 
 | Nombre y ubicación | Finalidad | Procedencia conocida | Fuentes de referencia y límites |
 | --- | --- | --- | --- |
@@ -11,6 +11,8 @@ Registro de recursos utilizados en la portada y la Sala 01. **La referencia de c
 | `images/estuche/tapa-interior.webp` | Cara interior de la misma tapa 3D | Misma procedencia declarada; autoría, licencia y eventual uso de IA **pendientes de confirmar**. | Reverso gráfico de la tapa, bisagras representadas a la derecha. No es fuente histórica. |
 | `images/estuche/base-interior.webp` | Base fija borgoña del estuche | Misma procedencia declarada; autoría, licencia y eventual uso de IA **pendientes de confirmar**. | Hueco interior destinado a la carta; alineación y eventual duplicación de bisagras pendientes de revisión en navegador. |
 | `images/cartas/isabelCatolica/anverso.png` y `images/cartas/isabelCatolica/reverso.png` | Carta de Isabel I de Castilla de categoría ÉPICA y plantilla de reverso de la prueba | Recursos gráficos existentes y aportados por el propietario, técnica, licencia y eventual uso de IA **pendientes de confirmar**. | La ruta indicada inicialmente (`images/cartas/isabel/`) no existe; el propietario aprobó usar `isabelCatolica/` sin mover archivos. El texto/fechas incrustados en el reverso son parte del recurso y **no se han contrastado históricamente**; no se añaden datos biográficos desde el código. |
+| `images/sala-02/granada-1491.png`, `mapa-granada.png`, `boabdil-escena.png`, `rendicion-granada.png` y `capitulaciones.png` | Escenario cinematográfico de Sala 02 | Recursos aportados por el propietario; procedencia, técnica, autoría, licencia y eventual uso de IA **pendientes de confirmar**. | Se presentan como recreaciones artísticas y no como documentos o cartografía histórica verificada. No se han recortado, editado ni usado como fuente de las afirmaciones del guion. |
+| `images/cartas/boabdil/anverso.png` (1022 × 1539 px) y `images/cartas/boabdil/reverso.png` (1024 × 1536 px) | Carta ÉPICA de Boabdil en estuche y álbum | Recursos definitivos para esta fase confirmados por el propietario el 2026-11-24; técnica, autoría, licencia y posible uso de IA **pendientes de confirmar**. | Retrato y marco son recreaciones artísticas, no imágenes documentales de Muhammad XII. Las afirmaciones impresas en el anverso requieren cotejo historiográfico antes de atribuirles valor documental. PNG originales intactos; el reverso se utiliza como fondo independiente del texto HTML. |
 
 Las imágenes se conservan como archivos separados de la interfaz, de los textos y de la ficha histórica. No se han generado ni convertido ilustraciones durante esta implementación. Si se confirma que alguno de los PNG del prólogo se creó con IA, debe registrarse la herramienta concreta y etiquetarse explícitamente como recreación asistida por IA.
 

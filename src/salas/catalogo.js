@@ -16,9 +16,10 @@ export const salas = [
     numero: 'SALA 02',
     titulo: 'La conquista de Granada',
     subtitulo: 'El final del reino nazarí.',
+    ruta: '#/prologo/sala-02',
     estadoInicial: 'descubierta',
+    recompensaAlCompletar: 'boabdil',
     imagen: 'granada',
-    disponible: false,
   },
 ]
 
