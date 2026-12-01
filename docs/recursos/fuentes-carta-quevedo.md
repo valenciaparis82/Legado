@@ -1,0 +1,14 @@
+# Francisco de Quevedo: fuentes y límites de contraste
+
+Consulta del 2026-12-01. La biografía íntegra y el texto del reverso proceden **del propietario de LEGADO**: no son transcripciones de las fuentes enlazadas. Las frases de cierre, el lema «Hay hombres que empuñan espadas. Otros hacen temblar al mundo con una pluma» y el saludo de la audiencia son **creación editorial/ficción de interfaz**, nunca citas documentadas de Quevedo.
+
+## Referencias consultadas
+
+1. Ignacio Arellano, [«Vida y obra de Francisco de Quevedo»](https://www.cervantesvirtual.com/portales/francisco_de_quevedo/vida_y_obra/), Biblioteca Virtual Miguel de Cervantes, portal Francisco de Quevedo. Se pudo consultar el apartado «Vida de Quevedo. Noticia breve» y partes del estudio de obra. Confirma, entre otros, nacimiento en Madrid el 14 de septiembre de 1580, formación jesuita y en Alcalá, interés por Séneca, defectos visuales y cojera mencionados por testimonios, servicio a Osuna desde 1613, complejidad de su relación con Olivares, prisión de 1639 por motivos no totalmente aclarados y muerte en Villanueva de los Infantes el 8 de septiembre de 1645. Su discusión de la transmisión textual advierte problemas de atribución y de ediciones.
+2. GRISO (Grupo de Investigación del Siglo de Oro), [«Cronología de Francisco de Quevedo»](https://www.cervantesvirtual.com/portales/francisco_de_quevedo/cronologia/), Biblioteca Virtual Miguel de Cervantes, portal Francisco de Quevedo. Se consultó la cronología de 1580 a 1645: constan, entre otros, traslado a Valladolid en 1601, comienzo de los *Sueños* hacia 1605, presencia en Sicilia en 1613, hábito de Santiago en 1616, publicación de *El Buscón* y *Política de Dios* en 1626, matrimonio en 1634, separación en 1636, detención y traslado a San Marcos en 1639, liberación en 1643 y muerte en 1645.
+
+## Alcance y cautelas
+
+- Estas referencias permiten cotejar **hitos seleccionados**; no certifican cada frase, inferencia literaria, descripción de vivencias íntimas ni síntesis narrativa de los seis capítulos aprobados. No se han incorporado citas de estas páginas como palabras de Quevedo en la interfaz.
+- El estudio de Arellano menciona en un pasaje «1639 a 1644» al referirse a las investigaciones sobre su prisión, mientras que la cronología de GRISO y la noticia biográfica del propio estudio sitúan la **liberación en 1643**. Se mantiene la fecha del texto editorial aprobado y se señala aquí la discrepancia interna, sin resolverla mediante una atribución más precisa de la disponible.
+- Los dos PNG de la carta son **recreaciones artísticas generadas con IA para LEGADO**, según confirmó el propietario. No son retratos documentales ni fuentes históricas. Herramienta concreta, técnica adicional y licencia permanecen sin confirmar; los archivos originales se conservan.
