@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { CLAVE_COLECCION, guardarCarta, obtenerDesbloqueadas } from '../src/coleccion/coleccion.js'
+import { CLAVE_COLECCION, guardarCarta, obtenerDesbloqueadas, obtenerDisponibles } from '../src/coleccion/coleccion.js'
 import { cartas } from '../src/coleccion/catalogo.js'
 import { recompensaPendiente } from '../src/coleccion/recompensa.js'
 
@@ -13,19 +13,44 @@ function almacenamiento() {
   }
 }
 
-test('dos cartas de catálogo con recursos independientes sin sustituir a Isabel', () => {
-  assert.equal(cartas.length, 2)
+test('cuatro cartas reales con recursos independientes sin sustituir a Isabel', () => {
+  assert.equal(cartas.length, 4)
   assert.equal(cartas[0].id, 'isabel-i')
   assert.equal(cartas[0].categoria, 'Monarquía Hispánica')
   assert.equal(cartas[1].id, 'boabdil')
   assert.equal(cartas[1].nombreHistorico, 'Muhammad XII')
   assert.equal(cartas[1].rareza.toUpperCase(), 'ÉPICA')
   assert.equal(cartas[1].categoria, 'Reino nazarí de Granada')
+  assert.equal(cartas[2].id, 'gran-capitan')
+  assert.equal(cartas[2].inicial, true)
+  assert.equal(cartas[2].rareza, 'Mítica')
+  assert.equal(cartas.filter(({ id }) => id === 'quevedo').length, 1)
+  assert.equal(cartas[3].nombre, 'Francisco de Quevedo')
+  assert.equal(cartas[3].subtitulo, 'El ingenio del Siglo de Oro')
+  assert.equal(cartas[3].rareza.toUpperCase(), 'ÉPICA')
+  assert.equal(cartas[3].inicial, true)
   const recursos = readFileSync(new URL('../src/coleccion/recursos.js', import.meta.url), 'utf8')
   assert.match(recursos, /isabelCatolica\/anverso.png/)
   assert.match(recursos, /isabelCatolica\/reverso.png/)
   assert.match(recursos, /boabdil\/anverso.png/)
   assert.match(recursos, /boabdil\/reverso.png/)
+  assert.match(recursos, /gran-capitan\/anverso.png/)
+  assert.match(recursos, /gran-capitan\/reverso.png/)
+  assert.match(recursos, /quevedo\/anverso.png/)
+  assert.match(recursos, /quevedo\/reverso.png/)
+})
+
+test('la carta inicial se deriva sin escribir ni cambiar recompensas de las salas', () => {
+  const almacen = almacenamiento()
+  assert.deepEqual(obtenerDisponibles(almacen), ['gran-capitan', 'quevedo'])
+  assert.equal(almacen.getItem(CLAVE_COLECCION), null)
+  guardarCarta('isabel-i', almacen)
+  guardarCarta('boabdil', almacen)
+  assert.deepEqual(obtenerDisponibles(almacen), ['gran-capitan', 'quevedo', 'isabel-i', 'boabdil'])
+  assert.equal(almacen.getItem(CLAVE_COLECCION), '["isabel-i","boabdil"]')
+  almacen.setItem(CLAVE_COLECCION, '["gran-capitan","isabel-i","isabel-i"]')
+  assert.deepEqual(obtenerDisponibles(almacen), ['gran-capitan', 'quevedo', 'isabel-i'])
+  assert.throws(() => obtenerDisponibles({ getItem: () => '{roto' }))
 })
 
 test('Boabdil se suma permanentemente sin duplicar ni borrar a Isabel', () => {

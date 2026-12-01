@@ -4,16 +4,25 @@ const romanos = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']
 
 export function bloquesBiografia(biografia = biografiaIsabel) {
   const bloques = []
-  if (biografia.entradilla) {
+  if (biografia.entradilla || biografia.tituloInicial) {
     bloques.push({ tipo: 'titulo', capitulo: 0, texto: biografia.titulo })
-    bloques.push({ tipo: 'entradilla', capitulo: 0, texto: biografia.entradilla })
+    if (biografia.entradilla) bloques.push({ tipo: 'entradilla', capitulo: 0, texto: biografia.entradilla })
   }
   biografia.capitulos.forEach((capitulo, indice) => {
     bloques.push({ tipo: 'titulo', capitulo: indice, texto: biografia.provisional
       ? `INTRODUCCIÓN BIOGRÁFICA PROVISIONAL · ${capitulo.titulo}`
       : biografia.titulosLiterales ? capitulo.titulo : `CAPÍTULO ${romanos[indice]}. ${capitulo.titulo}` })
     capitulo.parrafos.forEach((texto, parrafo) => {
-      bloques.push({ tipo: parrafo === capitulo.parrafos.length - 1 && indice === 6 && !biografia.provisional ? 'cierre' : 'parrafo', capitulo: indice, texto })
+      if (capitulo.subtitulos?.[parrafo]) {
+        bloques.push({ tipo: 'subtitulo', capitulo: indice, texto: capitulo.subtitulos[parrafo] })
+      }
+      bloques.push({
+        tipo: parrafo === capitulo.parrafos.length - 1 && indice === biografia.capitulos.length - 1 && !biografia.provisional ? 'cierre' : 'parrafo',
+        capitulo: indice,
+        texto,
+        enfasis: capitulo.enfasis?.[parrafo],
+        cursivas: Boolean(biografia.cursivas && texto.includes('*')),
+      })
     })
   })
   const fuentes = biografia.capitulos.length
@@ -34,7 +43,7 @@ export function paginarBloques(bloques, cabe) {
   }
 
   bloques.forEach((bloque, indice) => {
-    if (bloque.tipo === 'titulo' || bloque.tipo === 'titulo-fuentes') {
+    if (bloque.tipo === 'titulo' || bloque.tipo === 'titulo-fuentes' || bloque.tipo === 'subtitulo') {
       const siguiente = bloques[indice + 1]
       const muestra = siguiente?.tipo === 'enlace'
         ? [{ indice: indice + 1, inicio: 0, fin: 0 }]
@@ -92,10 +101,45 @@ export function paginarBloques(bloques, cabe) {
 
 export function crearNodoBloque(bloque, pieza, documento = document) {
   const texto = pieza.fin ? bloque.texto.split(' ').slice(pieza.inicio, pieza.fin).join(' ') : bloque.texto
-  const etiquetas = { titulo: 'h3', 'titulo-fuentes': 'h3', entradilla: 'p', parrafo: 'p', cierre: 'p', enlace: 'a' }
+  const etiquetas = { titulo: 'h3', 'titulo-fuentes': 'h3', subtitulo: 'h4', entradilla: 'p', parrafo: 'p', cierre: 'p', enlace: 'a' }
   const nodo = documento.createElement(etiquetas[bloque.tipo])
   nodo.className = `album-biografia-${bloque.tipo}`
-  nodo.textContent = texto
+  // El énfasis editorial se conserva incluso si el párrafo se parte entre
+  // páginas: se calcula el tramo visible antes de crear nodos de texto seguros.
+  const inicio = bloque.texto.split(' ').slice(0, pieza.inicio).join(' ').length + (pieza.inicio ? 1 : 0)
+  const desde = bloque.enfasis ? bloque.texto.indexOf(bloque.enfasis) - inicio : -1
+  const hasta = desde + (bloque.enfasis?.length ?? 0)
+  if (bloque.cursivas) {
+    // Los rangos se calculan sobre el párrafo completo: si una página parte
+    // un título en cursiva, cada fragmento sigue dentro de <em>. Nunca se
+    // interpreta el texto editorial como HTML.
+    const original = bloque.texto
+    const fin = inicio + texto.length
+    let cursor = 0
+    const agregar = (desde, hasta, cursiva = false) => {
+      const recorte = original.slice(Math.max(inicio, desde), Math.min(fin, hasta))
+      if (!recorte) return
+      if (!cursiva) nodo.append(documento.createTextNode(recorte))
+      else {
+        const em = documento.createElement('em')
+        em.textContent = recorte
+        nodo.append(em)
+      }
+    }
+    for (const marca of original.matchAll(/\*([^*]+)\*/g)) {
+      agregar(cursor, marca.index)
+      agregar(marca.index + 1, marca.index + marca[0].length - 1, true)
+      cursor = marca.index + marca[0].length
+    }
+    agregar(cursor, original.length)
+  } else if (desde < texto.length && hasta > 0) {
+    const principio = Math.max(0, desde)
+    const final = Math.min(texto.length, hasta)
+    nodo.append(documento.createTextNode(texto.slice(0, principio)))
+    const fuerte = documento.createElement('strong')
+    fuerte.textContent = texto.slice(principio, final)
+    nodo.append(fuerte, documento.createTextNode(texto.slice(final)))
+  } else nodo.textContent = texto
   if (bloque.tipo === 'enlace') {
     nodo.href = bloque.url
     nodo.target = '_blank'

@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { biografiaIsabel } from '../src/album/biografia-isabel.js'
 import { biografiaBoabdil } from '../src/album/biografia-boabdil.js'
-import { bloquesBiografia, paginarBloques } from '../src/album/paginas.js'
+import { biografiaGranCapitan } from '../src/album/biografia-gran-capitan.js'
+import { biografiaQuevedo } from '../src/album/biografia-quevedo.js'
+import { bloquesBiografia, crearNodoBloque, paginarBloques } from '../src/album/paginas.js'
 
 const bloques = bloquesBiografia()
 
@@ -104,4 +106,108 @@ test('la paginación de Boabdil reconstruye todos los bloques y conserva fuentes
     assert.equal(paginas.flat().filter(({ indice }) => piezas[indice].tipo === 'enlace').length, 2)
     assert.equal(paginas.flat().filter(({ indice }) => piezas[indice].tipo === 'titulo-fuentes').length, 1)
   }
+})
+
+test('el texto aprobado del Gran Capitán conserva seis capítulos, subtítulos y tradición diferenciada', () => {
+  const bio = biografiaGranCapitan
+  assert.equal(bio.capitulos.length, 6)
+  assert.deepEqual(bio.capitulos.map(({ titulo }) => titulo), [
+    'CAPÍTULO I — UN NOBLE DESTINADO A LAS ARMAS',
+    'CAPÍTULO II — BAJO LAS MURALLAS DE GRANADA',
+    'CAPÍTULO III — ITALIA: LA PRUEBA DEL FUEGO',
+    'CAPÍTULO IV — EL ARTE DE VENCER',
+    'CAPÍTULO V — LAS CUENTAS DEL GRAN CAPITÁN',
+    'CAPÍTULO VI — LA GLORIA Y EL LEGADO',
+  ])
+  const piezas = bloquesBiografia(bio)
+  assert.deepEqual(piezas.filter(({ tipo }) => tipo === 'subtitulo').map(({ texto }) => texto), [
+    'Ceriñola: la fuerza de una posición bien elegida',
+    'Garellano: vencer cuando el enemigo no lo espera',
+    'Una respuesta que se convirtió en leyenda',
+    '¿Qué hizo verdaderamente grande al Gran Capitán?',
+  ])
+  assert.match(piezas.map(({ texto }) => texto).join(' '), /No existe una base suficiente para considerar auténtica/)
+  assert.equal(piezas.filter(({ tipo }) => tipo === 'cierre').length, 1)
+  assert.equal(piezas.find(({ enfasis }) => enfasis === 'el Gran Capitán')?.texto,
+    'Por eso la historia lo recuerda como el Gran Capitán.')
+  assert.ok(bio.fuentes.every(({ url }) => new URL(url).protocol === 'https:'))
+})
+
+test('el lector reconstruye íntegros todos los bloques del Gran Capitán en varias capacidades', () => {
+  const piezas = bloquesBiografia(biografiaGranCapitan)
+  for (const espacio of [45, 85, 160, 1000]) {
+    const paginas = paginarBloques(piezas, (pagina) => pagina.reduce((total, pieza) =>
+      total + (pieza.fin ? pieza.fin - pieza.inicio : 8) + 4, 0) <= espacio)
+    assert.ok(paginas.length > 1)
+    assert.ok(paginas.every((pagina) => pagina.length))
+    assert.deepEqual(piezas.map((bloque, indice) => paginas.flat()
+      .filter((pieza) => pieza.indice === indice)
+      .map((pieza) => pieza.fin
+        ? bloque.texto.split(' ').slice(pieza.inicio, pieza.fin).join(' ')
+        : bloque.texto)
+      .join(['parrafo', 'entradilla', 'cierre'].includes(bloque.tipo) ? ' ' : '')),
+    piezas.map(({ texto }) => texto))
+    assert.equal(paginas.flat().filter(({ indice }) => piezas[indice].tipo === 'subtitulo').length, 4)
+    assert.equal(paginas.flat().filter(({ indice }) => piezas[indice].tipo === 'enlace').length, 1)
+  }
+})
+
+test('Quevedo conserva los seis capítulos, cada párrafo, las cursivas y el cierre editorial', () => {
+  const bio = biografiaQuevedo
+  assert.equal(bio.titulo, 'Francisco de Quevedo — El hombre que convirtió las palabras en armas')
+  assert.deepEqual(bio.capitulos.map(({ titulo }) => titulo), [
+    'Capítulo I. Un niño entre los secretos de palacio (1580–1600)',
+    'Capítulo II. El nacimiento de una lengua afilada (1601–1612)',
+    'Capítulo III. El escritor que entró en el juego del poder (1613–1621)',
+    'Capítulo IV. Entre la gloria literaria y las contradicciones (1622–1638)',
+    'Capítulo V. El silencio de San Marcos (1639–1643)',
+    'Capítulo VI. La última palabra (1643–1645)',
+  ])
+  assert.deepEqual(bio.capitulos.map(({ parrafos }) => parrafos.length), [11, 18, 15, 16, 16, 20])
+  assert.match(bio.capitulos[1].parrafos.join(' '), /\*Historia de la vida del Buscón\*|\*Sueños\*/)
+  assert.ok(bio.capitulos[0].parrafos[0].startsWith('Madrid, 1580. España se encontraba...'.replace('...', '')))
+  assert.equal(bio.capitulos[5].parrafos.at(-1), 'Porque algunas espadas conquistan territorios. Pero ciertas plumas conquistan siglos.')
+  assert.deepEqual(bio.fuentes.map(({ url }) => new URL(url).pathname), [
+    '/portales/francisco_de_quevedo/vida_y_obra/',
+    '/portales/francisco_de_quevedo/cronologia/',
+  ])
+  const piezas = bloquesBiografia(bio)
+  assert.equal(piezas[0].texto, bio.titulo)
+  assert.equal(piezas.filter(({ tipo }) => tipo === 'titulo').length, 7)
+  assert.equal(piezas.filter(({ tipo }) => tipo === 'cierre').length, 1)
+  for (const espacio of [45, 85, 160, 1000]) {
+    const paginas = paginarBloques(piezas, (pagina) => pagina.reduce((total, pieza) =>
+      total + (pieza.fin ? pieza.fin - pieza.inicio : 8) + 4, 0) <= espacio)
+    assert.ok(paginas.length > 1)
+    assert.ok(paginas.every((pagina) => pagina.length))
+    assert.deepEqual(piezas.map((bloque, indice) => paginas.flat()
+      .filter((pieza) => pieza.indice === indice)
+      .map((pieza) => pieza.fin
+        ? bloque.texto.split(' ').slice(pieza.inicio, pieza.fin).join(' ')
+        : bloque.texto)
+      .join(['parrafo', 'cierre'].includes(bloque.tipo) ? ' ' : '')),
+    piezas.map(({ texto }) => texto))
+  }
+})
+
+test('la cursiva de un título largo continúa al cambiar de página sin interpretar HTML', () => {
+  const texto = 'También escribió *Historia de la vida del Buscón*, protagonizada por Pablos.'
+  const bloque = { tipo: 'parrafo', texto, cursivas: true }
+  const documento = {
+    createElement: (tag) => ({ tag, children: [], append(...hijos) { this.children.push(...hijos) }, set textContent(texto) { this.children = [{ texto }] } }),
+    createTextNode: (texto) => ({ texto }),
+  }
+  const paginas = paginarBloques([bloque], ([...piezas]) =>
+    piezas.reduce((suma, pieza) => suma + pieza.fin - pieza.inicio, 0) <= 3)
+  const nodos = paginas.flat().map((pieza) => crearNodoBloque(bloque, pieza, documento))
+  const caracteres = nodos.map((nodo) => nodo.children.map(({ texto, children }) =>
+    texto ?? children.map(({ texto }) => texto).join('')).join('')).join(' ')
+  assert.equal(caracteres, texto.replaceAll('*', ''))
+  assert.deepEqual(nodos.flatMap((nodo) => nodo.children.filter(({ tag }) => tag === 'em').map(({ children }) => children[0].texto))
+    .join(' '), 'Historia de la vida del Buscón')
+  assert.equal(nodos.flatMap((nodo) => nodo.children).some(({ tag }) => tag === 'strong'), false)
+  const noInterpretado = crearNodoBloque({ tipo: 'parrafo', texto: '*<script>alert(1)</script>*', cursivas: true },
+    { indice: 0, inicio: 0, fin: 1 }, documento)
+  assert.equal(noInterpretado.children[0].tag, 'em')
+  assert.equal(noInterpretado.children[0].children[0].texto, '<script>alert(1)</script>')
 })

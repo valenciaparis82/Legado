@@ -7,6 +7,8 @@ import { crearEstuche, iniciarEstuche } from './estuche/estuche.js'
 import { concluirYGuardar } from './prologo/recompensa.js'
 import { obtenerDesbloqueadas } from './coleccion/coleccion.js'
 import { crearExplorador } from './salas/explorador.js'
+import { crearColecciones } from './colecciones/colecciones.js'
+import { buscarColeccion } from './colecciones/catalogo.js'
 
 const portada = `
   <header class="cabecera">
@@ -17,7 +19,7 @@ const portada = `
     <nav aria-label="Navegación principal">
       <ul class="navegacion">
         <li><span aria-current="page">Inicio</span></li>
-        <li><a href="#/salas">Explorar</a></li>
+        <li><a href="#/colecciones">Explorar</a></li>
         <li><a href="#/album">Mi álbum</a></li>
       </ul>
     </nav>
@@ -74,6 +76,7 @@ const app = document.querySelector('#app')
 let ceremoniaEnCurso = false
 let limpiarEstuche = () => {}
 let limpiarSala = () => {}
+let limpiarAlbum = () => {}
 
 function concluirPrologo() {
   const error = app.querySelector('.sala-concluir-error')
@@ -109,6 +112,13 @@ function mostrarVista() {
   const esSala = window.location.hash === '#/prologo/sala-01'
   const esSala02 = window.location.hash === '#/prologo/sala-02'
   const rutaSalas = window.location.hash === '#/salas'
+  const rutaColecciones = window.location.hash === '#/colecciones'
+  const idColeccion = window.location.hash.match(/^#\/colecciones\/([a-z0-9-]+)$/)?.[1]
+  const coleccion = buscarColeccion(idColeccion)
+  if (idColeccion && !coleccion) {
+    window.location.hash = '#/colecciones'
+    return
+  }
   const rutaAlbum = window.location.hash.match(/^#\/album(?:\?(.*))?$/)
   const idRecompensa = ['isabel-i', 'boabdil']
     .find((id) => window.location.hash === `#/recompensa/${id}`)
@@ -124,23 +134,29 @@ function mostrarVista() {
     window.location.replace(`/${destino}`)
     return
   }
-  const idAlbum = rutaAlbum ? new URLSearchParams(rutaAlbum[1] || '').get('carta') : null
+  const parametrosAlbum = new URLSearchParams(rutaAlbum?.[1] || '')
+  const idAlbum = rutaAlbum ? parametrosAlbum.get('carta') : null
+  const desdeAlbum = rutaAlbum ? parametrosAlbum.get('desde') : null
   // El DOM antiguo puede seguir reproduciendo audio aunque deje de verse.
   app.querySelector('.sala-medio')?.pause()
   limpiarSala()
   limpiarSala = () => {}
   limpiarEstuche()
   limpiarEstuche = () => {}
+  limpiarAlbum()
+  limpiarAlbum = () => {}
   if (!rutaRecompensa) ceremoniaEnCurso = false
   document.title = esSala ? 'Sala 01 · Dos coronas, un destino — LEGADO'
     : esSala02 ? 'Sala 02 · La conquista de Granada — LEGADO'
     : rutaSalas ? 'Las salas de la historia — LEGADO'
+    : rutaColecciones ? 'Colecciones temáticas — LEGADO'
+    : coleccion ? `${coleccion.titulo} · Álbum — LEGADO`
     : rutaAlbum ? 'Mi álbum — LEGADO'
        : rutaRecompensa ? `${idRecompensa === 'isabel-i' ? 'Primer legado · Isabel I' : 'Legado épico · Boabdil'} — LEGADO` : 'LEGADO'
   document.body.classList.toggle('en-prologo', esSala)
   document.body.classList.toggle('en-sala-02', esSala02)
-  document.body.classList.toggle('en-album', Boolean(rutaAlbum))
-  app.innerHTML = esSala ? crearSala01() : esSala02 ? crearSala02() : rutaSalas ? crearExplorador() : rutaAlbum ? crearAlbum(idAlbum)
+  document.body.classList.toggle('en-album', Boolean(rutaAlbum || coleccion))
+  app.innerHTML = esSala ? crearSala01() : esSala02 ? crearSala02() : rutaSalas ? crearExplorador() : rutaColecciones ? crearColecciones() : coleccion ? crearAlbum('', coleccion.id) : rutaAlbum ? crearAlbum(idAlbum, desdeAlbum)
     : rutaRecompensa ? `<div class="recompensa-publica"><main class="prueba">
       <header class="prueba-cabecera">
         <p class="prueba-marca">LEGADO</p>
@@ -153,7 +169,7 @@ function mostrarVista() {
   // Sala 02 devuelve el controlador del reproductor, no una función de limpieza.
   // El audio se pausa arriba y sus escuchas quedan en el DOM que se desmonta.
   if (esSala02) iniciarSala02(app, reclamarBoabdil)
-  if (rutaAlbum) iniciarAlbum(app)
+  if (rutaAlbum || coleccion) limpiarAlbum = iniciarAlbum(app)
   if (rutaRecompensa) limpiarEstuche = iniciarEstuche(app, {
     id: idRecompensa, alAlbum: (id) => {
       ceremoniaEnCurso = false

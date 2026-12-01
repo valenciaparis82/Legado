@@ -24,6 +24,24 @@ export const cartas = [
     descripcion: 'Boabdil, Muhammad XII, fue el último soberano del reino nazarí de Granada. En su nombre se acordó la entrega de la ciudad mediante las Capitulaciones de 1491.',
     hitos: ['1491 · Capitulaciones para la entrega de Granada'],
   },
+  {
+    id: 'gran-capitan',
+    nombre: 'Gonzalo Fernández de Córdoba',
+    nombreVisible: 'El Gran Capitán',
+    rareza: 'Mítica',
+    categoria: 'Grandes guerreros',
+    fechas: '1453 — 1515',
+    inicial: true,
+  },
+  {
+    id: 'quevedo',
+    nombre: 'Francisco de Quevedo',
+    subtitulo: 'El ingenio del Siglo de Oro',
+    rareza: 'Épica',
+    categoria: 'Arte, ciencia y pensamiento',
+    fechas: '1580 — 1645',
+    inicial: true,
+  },
 ]
 
 export const buscarCarta = (id) => cartas.find((carta) => carta.id === id)

@@ -1,12 +1,43 @@
 import './album.css'
 import { cartas } from '../coleccion/catalogo.js'
-import { obtenerDesbloqueadas } from '../coleccion/coleccion.js'
+import { obtenerDisponibles } from '../coleccion/coleccion.js'
 import { imagenesCartas } from '../coleccion/recursos.js'
+import { rarezas } from '../coleccion/rarezas.js'
+import { buscarColeccion } from '../colecciones/catalogo.js'
 import { bloquesBiografia, crearNodoBloque, paginarBloques } from './paginas.js'
 import { biografiaIsabel } from './biografia-isabel.js'
 import { biografiaBoabdil } from './biografia-boabdil.js'
+import { biografiaGranCapitan } from './biografia-gran-capitan.js'
+import { biografiaQuevedo } from './biografia-quevedo.js'
+import { plantillaAudiencia, iniciarAudiencia } from './audiencia.js'
 
-const biografias = { 'isabel-i': biografiaIsabel, boabdil: biografiaBoabdil }
+const biografias = { 'isabel-i': biografiaIsabel, boabdil: biografiaBoabdil, 'gran-capitan': biografiaGranCapitan, quevedo: biografiaQuevedo }
+const TOTAL_POSICIONES = 12
+
+const reversoGranCapitan = `
+  <span class="album-reverso-texto album-reverso-gran-capitan" aria-hidden="true">
+    <span class="album-reverso-fechas">1453–1515 · Castilla e Italia</span>
+    <span>Al servicio de los Reyes Católicos, Gonzalo Fernández de Córdoba alcanzó la fama durante las campañas de Italia.</span>
+    <span>Sus victorias en <strong>Ceriñola y Garellano (1503)</strong> demostraron la importancia de la estrategia, la disciplina y la combinación de distintas armas.</span>
+    <span>Su contribución a la evolución de la infantería lo convirtió en uno de los grandes comandantes de su tiempo.</span>
+    <span>Su nombre también quedó unido a una célebre tradición: <strong>las cuentas del Gran Capitán</strong>.</span>
+    <em>El estratega que supo transformar la manera de combatir.</em>
+  </span>`
+const reversoGranCapitanAccesible = '1453–1515 · Castilla e Italia. Al servicio de los Reyes Católicos, Gonzalo Fernández de Córdoba alcanzó la fama durante las campañas de Italia. Sus victorias en Ceriñola y Garellano (1503) demostraron la importancia de la estrategia, la disciplina y la combinación de distintas armas. Su contribución a la evolución de la infantería lo convirtió en uno de los grandes comandantes de su tiempo. Su nombre también quedó unido a una célebre tradición: las cuentas del Gran Capitán. El estratega que supo transformar la manera de combatir.'
+
+// El PNG ya incluye nombre, subtítulo, rareza y colección: solo el contenido
+// del pergamino se compone en HTML, sin alterar la ilustración original.
+const reversoQuevedo = `
+  <span class="album-reverso-texto album-reverso-quevedo" aria-hidden="true">
+    <span class="album-reverso-quevedo-fechas"><em>Madrid, 1580 – Villanueva de los Infantes, 1645</em></span>
+    <span class="album-reverso-quevedo-oficios"><strong>Poeta · Escritor · Satírico · Pensador</strong></span>
+    <span>Uno de los mayores ingenios del Siglo de Oro español.</span>
+    <span>Maestro de la sátira y del conceptismo, convirtió las palabras en instrumentos de crítica, reflexión y belleza.</span>
+    <span>Autor de <em>El Buscón</em> y los <em>Sueños</em>, participó también en la política de su tiempo y conoció tanto el favor de los poderosos como la dureza de la prisión.</span>
+    <span>Brillante, mordaz y contradictorio, dejó una obra que sigue desafiando a sus lectores cuatro siglos después.</span>
+    <span class="album-reverso-quevedo-lema"><em>«Hay hombres que empuñan espadas. Otros hacen temblar al mundo con una pluma».</em><small>Lema editorial de LEGADO, no cita histórica</small></span>
+  </span>`
+const reversoQuevedoAccesible = 'Francisco de Quevedo. El ingenio del Siglo de Oro. Madrid, 1580 – Villanueva de los Infantes, 1645. Poeta · Escritor · Satírico · Pensador. Uno de los mayores ingenios del Siglo de Oro español. Maestro de la sátira y del conceptismo, convirtió las palabras en instrumentos de crítica, reflexión y belleza. Autor de El Buscón y los Sueños, participó también en la política de su tiempo y conoció tanto el favor de los poderosos como la dureza de la prisión. Brillante, mordaz y contradictorio, dejó una obra que sigue desafiando a sus lectores cuatro siglos después. «Hay hombres que empuñan espadas. Otros hacen temblar al mundo con una pluma». Lema editorial de LEGADO, no cita histórica. ÉPICA. Arte, ciencia y pensamiento.'
 
 // Motivo vegetal abstracto y simétrico: no representa un blasón histórico.
 const floritura = `
@@ -16,32 +47,39 @@ const floritura = `
   </svg>
 `
 
-function encabezado(totalDescubiertas = null) {
+function encabezado(totalDescubiertas = null, coleccion = null) {
   return `
     <header class="album-cabecera">
       <div class="album-cabecera-identidad">
         <a class="album-marca" href="#/" aria-label="Ir al inicio de LEGADO">LEGADO</a>
         <span class="album-cabecera-ornamento">${floritura}</span>
         <div>
-          <h1 tabindex="-1">Mi álbum</h1>
-          <p class="album-subtitulo">Colección de la Monarquía Hispánica</p>
+          <h1 tabindex="-1">${coleccion?.titulo ?? 'Mi álbum'}</h1>
+          <p class="album-subtitulo">${coleccion?.descripcion ?? 'Cartas del museo'}</p>
         </div>
       </div>
       ${totalDescubiertas === null ? '' : `
-        <div class="album-progreso" aria-label="${totalDescubiertas} ${totalDescubiertas === 1 ? 'carta descubierta' : 'cartas descubiertas'}">
-          <span class="album-progreso-numero">${totalDescubiertas}</span>
-          <span>${totalDescubiertas === 1 ? 'Carta descubierta' : 'Cartas descubiertas'}</span>
+        <div class="album-cabecera-acciones">
+          <a class="album-enlace-colecciones" href="#/colecciones">${coleccion ? '← Volver a las colecciones' : 'Ver colecciones temáticas →'}</a>
+          <div class="album-progreso" aria-label="${coleccion ? `${totalDescubiertas} de ${coleccion.posiciones} posiciones disponibles` : `${totalDescubiertas} ${totalDescubiertas === 1 ? 'carta descubierta' : 'cartas descubiertas'}`}">
+            <span class="album-progreso-numero">${totalDescubiertas}${coleccion ? ` / ${coleccion.posiciones}` : ''}</span>
+            <span>${coleccion ? 'Cartas disponibles' : totalDescubiertas === 1 ? 'Carta descubierta' : 'Cartas descubiertas'}</span>
+          </div>
         </div>`}
     </header>
   `
 }
 
-function ficha(carta) {
+function ficha(carta, coleccion = null) {
   const imagenes = imagenesCartas[carta.id]
+  const granCapitan = carta.id === 'gran-capitan'
+  const quevedo = carta.id === 'quevedo'
+  // Solo se conserva el regreso si esa colección realmente incluye la carta.
+  const regreso = coleccion?.cartas.includes(carta.id) ? coleccion : null
   return `
     <main class="album-contenido album-contenido-detalle">
-      <a class="album-volver" href="#/album"><span aria-hidden="true">←</span> Volver al álbum</a>
-      <section class="album-detalle" aria-labelledby="album-ficha-titulo">
+      <a class="album-volver" href="${regreso ? `#/colecciones/${regreso.id}` : '#/album'}"><span aria-hidden="true">←</span> ${regreso ? `Volver a ${regreso.titulo}` : 'Volver al álbum'}</a>
+       <section class="album-detalle${granCapitan ? ' album-detalle-mitica' : ''}${quevedo ? ' album-detalle-quevedo' : ''}" aria-labelledby="album-ficha-titulo">
         <div class="album-carta-columna">
           <div class="album-carta-escenario">
              <button class="album-carta" type="button" data-id="${carta.id}" data-nombre="${carta.nombre}" aria-label="Girar la carta de ${carta.nombre} para ver el reverso" aria-pressed="false">
@@ -49,12 +87,12 @@ function ficha(carta) {
                 <span class="album-cara album-anverso"><img src="${imagenes.anverso}" alt="" /></span>
                 <span class="album-cara album-reverso">
                   <img src="${imagenes.reverso}" alt="" />
-                  <span class="album-reverso-texto" aria-hidden="true">
-                    <span class="album-reverso-identidad"><span>${carta.cargo}</span><span>Reinado: ${carta.reinado}</span></span>
-                    <span class="album-reverso-descripcion">${carta.descripcion}</span>
-                    <span class="album-reverso-hitos">${carta.hitos.map((hito) => `<span>${hito}</span>`).join('')}</span>
-                     ${carta.id === 'isabel-i' ? `<span class="album-reverso-pie">LEGADO · ${carta.rareza.toLocaleUpperCase('es')}</span>` : ''}
-                  </span>
+                    ${granCapitan ? reversoGranCapitan : quevedo ? reversoQuevedo : `<span class="album-reverso-texto" aria-hidden="true">
+                     <span class="album-reverso-identidad"><span>${carta.cargo}</span><span>Reinado: ${carta.reinado}</span></span>
+                     <span class="album-reverso-descripcion">${carta.descripcion}</span>
+                     <span class="album-reverso-hitos">${carta.hitos.map((hito) => `<span>${hito}</span>`).join('')}</span>
+                      ${carta.id === 'isabel-i' ? `<span class="album-reverso-pie">LEGADO · ${carta.rareza.toLocaleUpperCase('es')}</span>` : ''}
+                   </span>`}
                 </span>
               </span>
             </button>
@@ -62,39 +100,42 @@ function ficha(carta) {
           <p class="album-ayuda">Pulsa la carta para contemplar la otra cara.</p>
         </div>
         <div class="album-ficha">
-           <h1 id="album-ficha-titulo" tabindex="-1" aria-label="${carta.id === 'isabel-i' ? `${carta.nombre} · 1451–1504 · Reina de Castilla` : `${carta.nombre} · ${carta.nombreHistorico} · ${carta.categoria}`}">${carta.id === 'isabel-i' ? 'ISABEL I · 1451–1504 · REINA DE CASTILLA' : 'BOABDIL · MUHAMMAD XII'}</h1>
-           <div class="album-biografia-lectura" role="region" aria-label="Biografía de ${carta.nombre}, páginas">
-            <div class="album-biografia-contenido" tabindex="-1"></div>
-          </div>
+            <h1 id="album-ficha-titulo" tabindex="-1" aria-label="${granCapitan ? `${carta.nombre} · ${carta.fechas} · ${carta.rareza}` : quevedo ? `${carta.nombre} · ${carta.subtitulo} · ${carta.fechas} · ${carta.rareza} · ${carta.categoria}` : carta.id === 'isabel-i' ? `${carta.nombre} · 1451–1504 · Reina de Castilla` : `${carta.nombre} · ${carta.nombreHistorico} · ${carta.categoria}`}">${granCapitan ? 'EL GRAN CAPITÁN · 1453–1515 · MÍTICA' : quevedo ? 'FRANCISCO DE QUEVEDO · 1580–1645 · ÉPICA' : carta.id === 'isabel-i' ? 'ISABEL I · 1451–1504 · REINA DE CASTILLA' : 'BOABDIL · MUHAMMAD XII'}</h1>
+             <div class="album-biografia-lectura" role="region" aria-label="Biografía de ${carta.nombre}, páginas">
+             <div class="album-biografia-contenido" tabindex="-1"></div>
+           </div>
           <nav class="album-biografia-navegacion" aria-label="Páginas de la biografía">
             <button class="album-pagina-anterior" type="button" disabled>Anterior</button>
             <span class="album-pagina-estado" role="status" aria-live="polite">Preparando lectura…</span>
             <button class="album-pagina-siguiente" type="button" disabled>Siguiente</button>
-          </nav>
-          <div class="album-biografia-medidor" aria-hidden="true"></div>
+           </nav>
+            <div class="album-biografia-medidor" aria-hidden="true"></div>
         </div>
       </section>
+      ${plantillaAudiencia(carta)}
     </main>
   `
 }
 
-function galeria(desbloqueadas) {
+function galeria(desbloqueadas, coleccion = null) {
+  const lista = coleccion ? coleccion.cartas.map((id) => cartas.find((carta) => carta.id === id)) : cartas
+  const posiciones = coleccion?.posiciones ?? TOTAL_POSICIONES
   return `
     <main class="album-contenido">
       <ul class="album-lista" aria-label="Cartas y espacios por descubrir">
-        ${cartas.map((carta) => {
+        ${lista.map((carta) => {
           const abierta = desbloqueadas.includes(carta.id)
           return `<li class="album-hueco">${abierta
-            ? `<a class="album-pieza" href="#/album?carta=${encodeURIComponent(carta.id)}">
-                <span class="album-imagen"><img src="${imagenesCartas[carta.id].anverso}" alt="" /></span>
-                <span class="album-inscripcion">${carta.nombre}<small>${carta.rareza}</small></span>
+              ? `<a class="album-pieza${carta.id === 'gran-capitan' ? ' album-pieza-mitica' : ''}${carta.id === 'quevedo' ? ' album-pieza-quevedo' : ''}" href="#/album?carta=${encodeURIComponent(carta.id)}${coleccion ? `&amp;desde=${encodeURIComponent(coleccion.id)}` : ''}">
+                 <span class="album-imagen"><img src="${imagenesCartas[carta.id].anverso}" alt="" /></span>
+                 <span class="album-inscripcion">${carta.nombreVisible ?? carta.nombre}<small>${rarezas[carta.rareza.toLocaleUpperCase('es')]?.etiqueta ?? carta.rareza}</small></span>
               </a>`
             : `<div class="album-pieza album-bloqueada" aria-label="${carta.nombre}, bloqueada">
                 <span class="album-silueta" aria-hidden="true"></span>
                 <span class="album-inscripcion">${carta.nombre}<small>Por descubrir</small></span>
               </div>`}</li>`
         }).join('')}
-         ${Array.from({ length: 2 }, () => `
+          ${Array.from({ length: posiciones - lista.length }, () => `
           <li class="album-hueco album-reserva">
             <div class="album-pieza album-bloqueada" aria-label="Espacio reservado, por descubrir">
               <span class="album-silueta" aria-hidden="true"></span>
@@ -106,21 +147,27 @@ function galeria(desbloqueadas) {
   `
 }
 
-export function crearAlbum(idSeleccionado = '') {
+export function crearAlbum(idSeleccionado = '', idColeccion = '') {
+  const coleccion = buscarColeccion(idColeccion)
   let desbloqueadas
+  let errorDeColeccion = false
   try {
-    desbloqueadas = obtenerDesbloqueadas()
+    desbloqueadas = obtenerDisponibles()
   } catch {
-    return `<div class="album">${encabezado()}<main class="album-contenido"><p role="alert">No se pudo leer la colección de este navegador. Comprueba el almacenamiento local antes de continuar.</p></main></div>`
+    // El recurso inicial no depende del almacenamiento, pero no suponemos
+    // que Isabel o Boabdil se hayan desbloqueado si no podemos leer su clave.
+    desbloqueadas = cartas.filter((carta) => carta.inicial).map((carta) => carta.id)
+    errorDeColeccion = true
   }
   const elegida = cartas.find((carta) => carta.id === idSeleccionado && desbloqueadas.includes(carta.id))
-  const totalDescubiertas = cartas.filter((carta) => desbloqueadas.includes(carta.id)).length
-  return `<div class="album">${elegida ? '' : encabezado(totalDescubiertas)}${elegida ? ficha(elegida) : galeria(desbloqueadas)}</div>`
+  const lista = coleccion ? coleccion.cartas : cartas.map((carta) => carta.id)
+  const totalDescubiertas = lista.filter((id) => desbloqueadas.includes(id)).length
+  return `<div class="album">${elegida ? '' : encabezado(totalDescubiertas, coleccion)}${errorDeColeccion ? '<p class="album-error-coleccion" role="alert">No se pudo leer la colección de este navegador. Isabel y Boabdil podrían aparecer bloqueados.</p>' : ''}${elegida ? ficha(elegida, coleccion) : galeria(desbloqueadas, coleccion)}</div>`
 }
 
 export function iniciarAlbum(raiz) {
   const carta = raiz.querySelector('.album-carta')
-  if (!carta) return
+  if (!carta) return () => {}
   const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)')
   let girando = false
   let respaldo
@@ -130,7 +177,7 @@ export function iniciarAlbum(raiz) {
     girando = true
     const invertida = carta.classList.toggle('invertida')
     carta.setAttribute('aria-pressed', String(invertida))
-    carta.setAttribute('aria-label', `Girar la carta de ${nombre} para ver el ${invertida ? 'anverso' : 'reverso'}`)
+     carta.setAttribute('aria-label', `Girar la carta de ${nombre} para ver el ${invertida ? 'anverso' : 'reverso'}${invertida && carta.dataset.id === 'gran-capitan' ? `. Reverso: ${reversoGranCapitanAccesible}` : invertida && carta.dataset.id === 'quevedo' ? `. Reverso: ${reversoQuevedoAccesible}` : ''}`)
     if (movimientoReducido.matches) girando = false
     else respaldo = setTimeout(() => { girando = false }, 850)
   })
@@ -142,6 +189,7 @@ export function iniciarAlbum(raiz) {
   })
   const id = raiz.querySelector('.album-carta')?.dataset.id
   if (biografias[id]) iniciarBiografia(raiz, biografias[id])
+  return iniciarAudiencia(raiz, cartas.find((item) => item.id === id))
 }
 
 function iniciarBiografia(raiz, biografia) {
