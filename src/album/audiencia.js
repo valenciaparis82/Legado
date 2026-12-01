@@ -1,5 +1,6 @@
 import { imagenesCartas } from '../coleccion/recursos.js'
 import { sesionesAudiencia } from '../ia/sesiones.js'
+import { audienciaDisponible } from '../ia/cliente.js'
 
 const identificaciones = {
   'isabel-i': 'Isabel I de Castilla · Reina de Castilla',
@@ -8,7 +9,11 @@ const identificaciones = {
   quevedo: 'Francisco de Quevedo · El ingenio del Siglo de Oro',
 }
 
-export function plantillaAudiencia(carta) {
+export function plantillaAudiencia(carta, disponible = audienciaDisponible()) {
+  if (!disponible) return `
+    <div class="audiencia-acceso">
+      <p class="audiencia-proximamente">La audiencia histórica estará disponible próximamente</p>
+    </div>`
   const nombre = { 'isabel-i': 'Isabel', boabdil: 'Boabdil', 'gran-capitan': 'el Gran Capitán', quevedo: 'Quevedo' }[carta.id]
   return `
     <div class="audiencia-acceso">

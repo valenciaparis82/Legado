@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { crearCliente, ErrorAudiencia } from '../src/ia/cliente.js'
+import { crearCliente, obtenerUrlApi, ErrorAudiencia } from '../src/ia/cliente.js'
 
 const respuesta = (datos, status = 200) => ({
   ok: status >= 200 && status < 300,
@@ -90,4 +90,50 @@ test('ID 7 se envía en el POST de creación sin contrato nuevo', async () => {
   assert.equal(await cliente.crear(7), 'uuid-7')
   assert.equal(new URL(llamadas[0].url).pathname, '/api/v1/conversations')
   assert.deepEqual(JSON.parse(llamadas[0].opciones.body), { character_id: 7 })
+})
+
+test('desarrollo conserva la API local cuando no se configura otra URL', async () => {
+  const destinos = []
+  const cliente = crearCliente({
+    produccion: false,
+    fetchImpl: async (url) => {
+      destinos.push(url)
+      return respuesta({ status: 'ok' })
+    },
+  })
+  await cliente.estado()
+  assert.deepEqual(destinos, ['http://127.0.0.1:8000/health'])
+})
+
+test('producción sin URL pública válida no inicia ninguna petición', async () => {
+  for (const baseUrl of [undefined, '', 'http://127.0.0.1:8000',
+    'https://localhost:8000', 'https://127.0.0.1:8000', 'https://[::1]:8000',
+    'http://api.example.com', 'https://usuario:clave@api.example.com',
+    'https://api.example.com?key=valor', 'valor-inválido']) {
+    let llamadas = 0
+    assert.equal(obtenerUrlApi({ produccion: true, baseUrl }), null)
+    const cliente = crearCliente({
+      produccion: true, baseUrl,
+      fetchImpl: async () => { llamadas++ },
+    })
+    await assert.rejects(cliente.estado(), (error) =>
+      error instanceof ErrorAudiencia && error.tipo === 'no-disponible')
+    await assert.rejects(cliente.crear(6), (error) => error.tipo === 'no-disponible')
+    assert.equal(llamadas, 0)
+  }
+})
+
+test('una URL pública HTTPS activa automáticamente el mismo contrato HTTP', async () => {
+  const destinos = []
+  const baseUrl = 'https://api.legado.example/'
+  assert.equal(obtenerUrlApi({ produccion: true, baseUrl }), 'https://api.legado.example')
+  const cliente = crearCliente({
+    produccion: true, baseUrl,
+    fetchImpl: async (url) => {
+      destinos.push(url)
+      return respuesta({ id: 'uuid-7', character_id: 7 }, 201)
+    },
+  })
+  assert.equal(await cliente.crear(7), 'uuid-7')
+  assert.deepEqual(destinos, ['https://api.legado.example/api/v1/conversations'])
 })

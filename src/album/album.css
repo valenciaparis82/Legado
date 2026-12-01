@@ -378,6 +378,15 @@
 @keyframes album-pagina-aparecer { from { opacity: 0; } to { opacity: 1; } }
 .album-pagina-entrando { animation: album-pagina-aparecer 240ms ease-out; }
 .audiencia-acceso { display: flex; justify-content: center; margin: 1.25rem 0 0; }
+.audiencia-proximamente {
+  margin: 0;
+  padding: 0.8rem 1.2rem;
+  border-top: 1px solid #c6a26688;
+  border-bottom: 1px solid #c6a26688;
+  color: #e5c78d;
+  font-size: 0.95rem;
+  text-align: center;
+}
 .audiencia-abrir, .audiencia-dialogo button {
   min-height: 2.75rem;
   padding: 0.5rem 1rem;

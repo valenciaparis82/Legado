@@ -1,4 +1,30 @@
-const URL_LOCAL = 'http://127.0.0.1:8000'
+// Vite sustituye PROD durante el build: la URL de desarrollo no debe
+// incorporarse como destino posible al JavaScript que recibe el visitante.
+const URL_LOCAL = import.meta.env?.PROD ? '' : 'http://127.0.0.1:8000'
+
+export function obtenerUrlApi({
+  produccion = import.meta.env?.PROD === true,
+  baseUrl = import.meta.env?.VITE_LEGADO_API_URL,
+} = {}) {
+  if (!produccion) return (baseUrl || URL_LOCAL).replace(/\/+$/, '')
+  if (typeof baseUrl !== 'string' || !baseUrl.trim()) return null
+
+  try {
+    const url = new URL(baseUrl)
+    const nombre = url.hostname.toLowerCase()
+    // En producción solo admitimos dominios HTTPS: se rechazan IP literales,
+    // nombres locales y URLs con credenciales, consultas o fragmentos.
+    if (url.protocol !== 'https:' || !nombre.includes('.') ||
+      nombre === 'localhost' || nombre.endsWith('.localhost') || nombre.endsWith('.local') ||
+      /^[\d.]+$/.test(nombre) || nombre.includes(':') ||
+      url.username || url.password || url.search || url.hash) return null
+    return url.href.replace(/\/+$/, '')
+  } catch {
+    return null
+  }
+}
+
+export const audienciaDisponible = () => obtenerUrlApi() !== null
 
 export class ErrorAudiencia extends Error {
   constructor(tipo, estado = null) {
@@ -11,13 +37,17 @@ export class ErrorAudiencia extends Error {
 
 // El cliente conoce HTTP, pero no conoce cartas, DOM ni mensajes de interfaz.
 export function crearCliente({
-  baseUrl = import.meta.env?.VITE_LEGADO_API_URL || URL_LOCAL,
+  baseUrl = import.meta.env?.VITE_LEGADO_API_URL,
+  produccion = import.meta.env?.PROD === true,
   fetchImpl = globalThis.fetch,
   esperaMs = 12000,
 } = {}) {
-  const base = baseUrl.replace(/\/+$/, '')
+  const base = obtenerUrlApi({ produccion, baseUrl })
 
   async function solicitar(ruta, opciones = {}) {
+    // Segunda barrera: tampoco se efectúa fetch si alguien intenta invocar
+    // directamente el cliente con la audiencia deshabilitada.
+    if (base === null) throw new ErrorAudiencia('no-disponible')
     const controlador = new AbortController()
     const reloj = setTimeout(() => controlador.abort(), esperaMs)
     try {

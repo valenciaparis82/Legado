@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { createServer } from 'vite'
 
 test('las respuestas son texto, el diálogo tiene cierre y no altera el giro ni el lector', () => {
   const audiencia = readFileSync(new URL('../src/album/audiencia.js', import.meta.url), 'utf8')
@@ -16,4 +17,30 @@ test('las respuestas son texto, el diálogo tiene cierre y no altera el giro ni 
   assert.match(album, /iniciarBiografia\(raiz, biografias\[id\]\)/)
   assert.match(album, /carta\.classList\.toggle\('invertida'\)/)
   assert.match(main, /limpiarAlbum\(\)/)
+})
+
+test('la ficha pública sin API anuncia el futuro sin botón ni diálogo', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+  try {
+    const { plantillaAudiencia, iniciarAudiencia } = await vite.ssrLoadModule('/src/album/audiencia.js')
+    for (const [id, nombre] of [
+      ['isabel-i', 'Isabel I de Castilla'],
+      ['boabdil', 'Boabdil'],
+      ['gran-capitan', 'Gonzalo Fernández de Córdoba'],
+      ['quevedo', 'Francisco de Quevedo'],
+    ]) {
+      const html = plantillaAudiencia({ id, nombre }, false)
+      assert.match(html, /La audiencia histórica estará disponible próximamente/)
+      assert.doesNotMatch(html, /<button|<dialog|<form|Reintentar conexión/)
+    }
+    const disponible = plantillaAudiencia({ id: 'quevedo', nombre: 'Francisco de Quevedo' }, true)
+    assert.match(disponible, /Conversar con Quevedo|<dialog/)
+    assert.match(plantillaAudiencia({ id: 'quevedo', nombre: 'Francisco de Quevedo' }), /Conversar con Quevedo/)
+    let consultas = 0
+    const limpiar = iniciarAudiencia({ querySelector: () => { consultas++; return null } }, { id: 'isabel-i' })
+    limpiar()
+    assert.equal(consultas, 1)
+  } finally {
+    await vite.close()
+  }
 })
