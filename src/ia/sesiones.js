@@ -1,6 +1,8 @@
 import { crearCliente, ErrorAudiencia } from './cliente.js'
 
-export const PERSONAJES_IA = Object.freeze({ 'isabel-i': 1, boabdil: 2, 'gran-capitan': 6, quevedo: 7 })
+// Isabel se resuelve en el catálogo en cada conversación nueva; los otros
+// IDs siguen disponibles para las pruebas y el entorno de desarrollo local.
+export const PERSONAJES_IA = Object.freeze({ 'isabel-i': null, boabdil: 2, 'gran-capitan': 6, quevedo: 7 })
 
 export const SALUDOS = Object.freeze({
   'isabel-i': 'Os concedo audiencia. Decidme, ¿qué deseáis conocer de mi reinado?',
@@ -35,8 +37,10 @@ export function crearSesiones(cliente = crearCliente()) {
     sesion.finalizada = false
     sesion.pendiente = (async () => {
       try {
-        await cliente.estado()
-        sesion.uuid = await cliente.crear(PERSONAJES_IA[id])
+        const characterId = id === 'isabel-i'
+          ? await cliente.buscarIsabel()
+          : PERSONAJES_IA[id]
+        sesion.uuid = await cliente.crear(characterId)
         sesion.mensajes = [{ autor: 'personaje', texto: SALUDOS[id] }]
       } catch (error) {
         sesion.error = error

@@ -13,6 +13,8 @@ test('las respuestas son texto, el diálogo tiene cierre y no altera el giro ni 
   assert.match(audiencia, /dialogo\.addEventListener\('close'/)
   assert.match(audiencia, /abrir\.focus/)
   assert.match(audiencia, /sesion\.ocupado \|\| !sesion\.uuid/)
+  assert.match(audiencia, /if \(sesion !== sesionAnterior\)/)
+  assert.match(audiencia, /const pendiente = sesionesAudiencia\.enviar\(carta\.id, texto\)\s+pintar\(\)\s+await pendiente/)
   assert.match(album, /plantillaAudiencia\(carta\)/)
   assert.match(album, /iniciarBiografia\(raiz, biografias\[id\]\)/)
   assert.match(album, /carta\.classList\.toggle\('invertida'\)/)

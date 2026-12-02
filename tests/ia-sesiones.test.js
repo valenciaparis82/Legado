@@ -7,7 +7,7 @@ test('IDs reales y conversaciones aisladas; ocultar y volver no las modifica', a
   const ids = []
   const eliminados = []
   const sesiones = crearSesiones({
-    estado: async () => ({ status: 'ok' }),
+    buscarIsabel: async () => 1,
     crear: async (id) => { ids.push(id); return `uuid-${id}` },
     enviar: async (uuid) => `Respuesta ${uuid}`,
     finalizar: async (uuid) => { eliminados.push(uuid) },
@@ -24,7 +24,7 @@ test('IDs reales y conversaciones aisladas; ocultar y volver no las modifica', a
   await sesiones.iniciar('isabel-i')
   await sesiones.iniciar('gran-capitan')
   await sesiones.iniciar('quevedo')
-  assert.deepEqual(PERSONAJES_IA, { 'isabel-i': 1, boabdil: 2, 'gran-capitan': 6, quevedo: 7 })
+  assert.deepEqual(PERSONAJES_IA, { 'isabel-i': null, boabdil: 2, 'gran-capitan': 6, quevedo: 7 })
   assert.deepEqual(ids, [1, 2, 6, 7])
   assert.equal(sesiones.obtener('isabel-i').mensajes.length, 3)
   assert.equal(sesiones.obtener('boabdil').mensajes.length, 3)
@@ -61,7 +61,7 @@ test('IDs reales y conversaciones aisladas; ocultar y volver no las modifica', a
 test('finalizar borra el UUID; una instancia nueva representa una recarga', async () => {
   const eliminados = []
   const cliente = {
-    estado: async () => ({}),
+    buscarIsabel: async () => 1,
     crear: async () => 'uuid',
     enviar: async () => 'Bien',
     finalizar: async (uuid) => { eliminados.push(uuid) },
@@ -93,7 +93,7 @@ test('404 exige nueva audiencia y timeout conserva borrador sin reenvío', async
   assert.equal(sesiones.obtener('boabdil').caducada, false)
 
   const ambiguas = crearSesiones({
-    estado: async () => ({}), crear: async () => 'uuid',
+    buscarIsabel: async () => 1, crear: async () => 'uuid',
     enviar: async () => { llamadas++; throw new ErrorAudiencia('tiempo') },
     finalizar: async () => null,
   })
@@ -109,7 +109,7 @@ test('rechaza dos envíos concurrentes sin duplicar turnos', async () => {
   let resolver
   let llamadas = 0
   const sesiones = crearSesiones({
-    estado: async () => ({}), crear: async () => 'uuid',
+    buscarIsabel: async () => 1, crear: async () => 'uuid',
     enviar: async () => { llamadas++; return new Promise((resolve) => { resolver = resolve }) },
     finalizar: async () => null,
   })
@@ -148,4 +148,55 @@ test('Gran Capitán conserva errores de HTTP y evita repetir envíos de resultad
     assert.deepEqual(eliminados, ['uuid-6'])
     assert.equal(sesiones.obtener('gran-capitan').finalizada, true)
   }
+})
+
+test('Isabel toma el ID del catálogo en cada sesión y nunca crea con un catálogo ambiguo', async () => {
+  let idActual = 17
+  const creados = []
+  const eliminados = []
+  const sesiones = crearSesiones({
+    buscarIsabel: async () => idActual,
+    crear: async (id) => { creados.push(id); return `uuid-${id}` },
+    enviar: async () => 'Respuesta',
+    finalizar: async (uuid) => { eliminados.push(uuid) },
+  })
+  await sesiones.iniciar('isabel-i')
+  await sesiones.enviar('isabel-i', 'Pregunta')
+  await sesiones.finalizar('isabel-i')
+  idActual = 23
+  await sesiones.iniciar('isabel-i')
+  assert.deepEqual(creados, [17, 23])
+  assert.deepEqual(eliminados, ['uuid-17'])
+  assert.deepEqual(sesiones.obtener('isabel-i').mensajes.map((m) => m.texto), [SALUDOS['isabel-i']])
+
+  const fallida = crearSesiones({
+    buscarIsabel: async () => { throw new ErrorAudiencia('personaje') },
+    crear: async () => { throw new Error('No debe crear') },
+  })
+  await fallida.iniciar('isabel-i')
+  assert.equal(fallida.obtener('isabel-i').uuid, null)
+  assert.equal(fallida.obtener('isabel-i').error.tipo, 'personaje')
+})
+
+test('un envío pendiente bloquea el cierre y el reinicio hasta resolver el turno', async () => {
+  let resolver
+  let envios = 0
+  const sesiones = crearSesiones({
+    buscarIsabel: async () => 1,
+    crear: async () => 'uuid',
+    enviar: async () => { envios++; return new Promise((resolve) => { resolver = resolve }) },
+    finalizar: async () => null,
+  })
+  await sesiones.iniciar('isabel-i')
+  const primero = sesiones.enviar('isabel-i', 'Primera')
+  await sesiones.finalizar('isabel-i')
+  await sesiones.enviar('isabel-i', 'Duplicado')
+  assert.equal(envios, 1)
+  assert.equal(sesiones.obtener('isabel-i').uuid, 'uuid')
+  resolver('Respuesta real')
+  await primero
+  await sesiones.finalizar('isabel-i')
+  assert.equal(sesiones.obtener('isabel-i').mensajes.length, 0)
+  await sesiones.iniciar('isabel-i')
+  assert.deepEqual(sesiones.obtener('isabel-i').mensajes.map((m) => m.texto), [SALUDOS['isabel-i']])
 })

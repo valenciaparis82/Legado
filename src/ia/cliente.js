@@ -24,7 +24,11 @@ export function obtenerUrlApi({
   }
 }
 
-export const audienciaDisponible = () => obtenerUrlApi() !== null
+// El acceso público se abre primero solo para Isabel; en desarrollo se
+// conservan las audiencias locales ya existentes para los demás personajes.
+export const audienciaDisponible = (id = 'isabel-i', opciones = {}) =>
+  obtenerUrlApi(opciones) !== null &&
+  (!(opciones.produccion ?? import.meta.env?.PROD) || id === 'isabel-i')
 
 export class ErrorAudiencia extends Error {
   constructor(tipo, estado = null) {
@@ -40,7 +44,8 @@ export function crearCliente({
   baseUrl = import.meta.env?.VITE_LEGADO_API_URL,
   produccion = import.meta.env?.PROD === true,
   fetchImpl = globalThis.fetch,
-  esperaMs = 12000,
+  // El plan gratuito de Render puede necesitar tiempo para despertar.
+  esperaMs = 90000,
 } = {}) {
   const base = obtenerUrlApi({ produccion, baseUrl })
 
@@ -78,6 +83,20 @@ export function crearCliente({
   })
 
   return {
+    async buscarIsabel() {
+      const respuesta = await solicitar('/api/v1/characters')
+      if (!Array.isArray(respuesta?.characters)) throw new ErrorAudiencia('formato')
+      // El contrato no ofrece slug estable: exigir el nombre exacto y único
+      // evita enviar preguntas a otra persona si el catálogo cambia.
+      const coincidencias = respuesta.characters.filter((personaje) =>
+        personaje?.name === 'Isabel I de Castilla' &&
+        Number.isSafeInteger(personaje.id) && personaje.id > 0)
+      if (coincidencias.length !== 1 ||
+        respuesta.characters.filter((personaje) => personaje?.name === 'Isabel I de Castilla').length !== 1) {
+        throw new ErrorAudiencia('personaje')
+      }
+      return coincidencias[0].id
+    },
     async estado() {
       const respuesta = await solicitar('/health')
       if (respuesta?.status !== 'ok') throw new ErrorAudiencia('formato')

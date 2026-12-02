@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { crearCliente, obtenerUrlApi, ErrorAudiencia } from '../src/ia/cliente.js'
+import { crearCliente, obtenerUrlApi, audienciaDisponible, ErrorAudiencia } from '../src/ia/cliente.js'
 
 const respuesta = (datos, status = 200) => ({
   ok: status >= 200 && status < 300,
@@ -136,4 +136,39 @@ test('una URL pública HTTPS activa automáticamente el mismo contrato HTTP', as
   })
   assert.equal(await cliente.crear(7), 'uuid-7')
   assert.deepEqual(destinos, ['https://api.legado.example/api/v1/conversations'])
+})
+
+test('el catálogo resuelve solo a Isabel con nombre exacto e ID válido y único', async () => {
+  const llamadas = []
+  const cliente = crearCliente({
+    fetchImpl: async (url) => {
+      llamadas.push(new URL(url).pathname)
+      return respuesta({ characters: [
+        { id: 17, name: 'Isabel I de Castilla' },
+        { id: 1, name: 'Isabel II de España' },
+      ] })
+    },
+  })
+  assert.equal(await cliente.buscarIsabel(), 17)
+  assert.deepEqual(llamadas, ['/api/v1/characters'])
+  for (const characters of [
+    [], [{ id: 1, name: 'Isabel de Castilla' }],
+    [{ id: 1, name: 'Isabel I de Castilla' }, { id: 2, name: 'Isabel I de Castilla' }],
+    [{ id: 0, name: 'Isabel I de Castilla' }],
+  ]) {
+    const ambiguo = crearCliente({ fetchImpl: async () => respuesta({ characters }) })
+    await assert.rejects(ambiguo.buscarIsabel(), (error) => error.tipo === 'personaje')
+  }
+  const malformado = crearCliente({ fetchImpl: async () => respuesta({ characters: null }) })
+  await assert.rejects(malformado.buscarIsabel(), (error) => error.tipo === 'formato')
+})
+
+test('solo Isabel tiene acceso público; el desarrollo conserva los cuatro accesos', () => {
+  for (const id of ['isabel-i', 'boabdil', 'gran-capitan', 'quevedo']) {
+    assert.equal(audienciaDisponible(id, { produccion: false }), true)
+    assert.equal(audienciaDisponible(id, {
+      produccion: true, baseUrl: 'https://legado-ia.onrender.com',
+    }), id === 'isabel-i')
+  }
+  assert.equal(audienciaDisponible('isabel-i', { produccion: true }), false)
 })

@@ -9,7 +9,7 @@ const identificaciones = {
   quevedo: 'Francisco de Quevedo · El ingenio del Siglo de Oro',
 }
 
-export function plantillaAudiencia(carta, disponible = audienciaDisponible()) {
+export function plantillaAudiencia(carta, disponible = audienciaDisponible(carta.id)) {
   if (!disponible) return `
     <div class="audiencia-acceso">
       <p class="audiencia-proximamente">La audiencia histórica estará disponible próximamente</p>
@@ -63,6 +63,9 @@ function describirError(error, enviando = false) {
   if (error?.estado === 429) return 'Se ha alcanzado un límite de uso. Espera antes de intentarlo de nuevo.'
   if ([502, 503].includes(error?.estado)) return 'El servicio de IA no está disponible. Inténtalo más tarde.'
   if (error?.estado === 422) return 'La solicitud no es válida. Revisa la longitud de la pregunta.'
+  if (error?.estado === 400) return 'La pregunta no se pudo aceptar. Revísala antes de intentarlo de nuevo.'
+  if (error?.estado === 500) return 'El servicio ha encontrado un error. Inténtalo más tarde.'
+  if (error?.tipo === 'personaje') return 'No se pudo identificar a Isabel de forma inequívoca en el catálogo. Inténtalo más tarde.'
   if (error?.tipo === 'tiempo') return enviando
     ? 'Tiempo de espera agotado. Tu pregunta podría haberse procesado; no la reenviaremos automáticamente. Puedes finalizar y comenzar otra audiencia.'
     : 'Tiempo de espera agotado. Comprueba la conexión e inténtalo de nuevo.'
@@ -86,10 +89,18 @@ export function iniciarAudiencia(raiz, carta) {
   let activo = true
   let anunciados = 0
   let historialPreparado = false
+  let sesionAnterior = null
 
   function pintar() {
     if (!activo || !dialogo.open) return
     const sesion = sesionesAudiencia.obtener(carta.id)
+    // Un reinicio puede tener la misma cantidad de mensajes que la sesión
+    // anterior: comparar solo la longitud dejaría respuestas antiguas visibles.
+    if (sesion !== sesionAnterior) {
+      historial.replaceChildren()
+      anunciados = 0
+      sesionAnterior = sesion
+    }
     // Solo se agregan mensajes nuevos al log para no volver a anunciarlos.
     if (sesion.mensajes.length < anunciados) historial.replaceChildren()
     if (sesion.mensajes.length < anunciados) anunciados = 0
@@ -142,7 +153,9 @@ export function iniciarAudiencia(raiz, carta) {
     pintar()
   })
   reintentar.addEventListener('click', async () => {
-    await sesionesAudiencia.iniciar(carta.id)
+    const pendiente = sesionesAudiencia.iniciar(carta.id)
+    pintar()
+    await pendiente
     pintar()
   })
   dialogo.querySelector('.audiencia-formulario').addEventListener('submit', async (evento) => {
@@ -152,20 +165,28 @@ export function iniciarAudiencia(raiz, carta) {
     if (!texto.trim() || sesion.ocupado || !sesion.uuid) return
     sesion.borrador = texto
     pintar()
-    await sesionesAudiencia.enviar(carta.id, texto)
+    const pendiente = sesionesAudiencia.enviar(carta.id, texto)
+    pintar()
+    await pendiente
     pregunta.value = sesionesAudiencia.obtener(carta.id).borrador
     pintar()
     if (dialogo.open && !pregunta.disabled) pregunta.focus({ preventScroll: true })
   })
   finalizar.addEventListener('click', async () => {
-    await sesionesAudiencia.finalizar(carta.id)
+    const pendiente = sesionesAudiencia.finalizar(carta.id)
+    pintar()
+    await pendiente
     pintar()
   })
   nueva.addEventListener('click', async () => {
-    await sesionesAudiencia.finalizar(carta.id)
+    const cierre = sesionesAudiencia.finalizar(carta.id)
+    pintar()
+    await cierre
     pintar()
     if (!sesionesAudiencia.obtener(carta.id).error) {
-      await sesionesAudiencia.iniciar(carta.id)
+      const inicio = sesionesAudiencia.iniciar(carta.id)
+      pintar()
+      await inicio
       pintar()
     }
   })
