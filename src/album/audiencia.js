@@ -65,7 +65,7 @@ function describirError(error, enviando = false) {
   if (error?.estado === 422) return 'La solicitud no es válida. Revisa la longitud de la pregunta.'
   if (error?.estado === 400) return 'La pregunta no se pudo aceptar. Revísala antes de intentarlo de nuevo.'
   if (error?.estado === 500) return 'El servicio ha encontrado un error. Inténtalo más tarde.'
-  if (error?.tipo === 'personaje') return 'No se pudo identificar a Isabel de forma inequívoca en el catálogo. Inténtalo más tarde.'
+  if (error?.tipo === 'personaje') return 'No se pudo identificar al personaje de forma inequívoca en el catálogo. Inténtalo más tarde.'
   if (error?.tipo === 'tiempo') return enviando
     ? 'Tiempo de espera agotado. Tu pregunta podría haberse procesado; no la reenviaremos automáticamente. Puedes finalizar y comenzar otra audiencia.'
     : 'Tiempo de espera agotado. Comprueba la conexión e inténtalo de nuevo.'

@@ -7,7 +7,11 @@ test('IDs reales y conversaciones aisladas; ocultar y volver no las modifica', a
   const ids = []
   const eliminados = []
   const sesiones = crearSesiones({
-    buscarIsabel: async () => 1,
+    buscarPersonaje: async (nombre) => ({
+      'Isabel I de Castilla': 1, Boabdil: 2,
+      'Gonzalo Fernández de Córdoba (el Gran Capitán)': 6,
+      'Francisco de Quevedo': 7,
+    })[nombre],
     crear: async (id) => { ids.push(id); return `uuid-${id}` },
     enviar: async (uuid) => `Respuesta ${uuid}`,
     finalizar: async (uuid) => { eliminados.push(uuid) },
@@ -24,7 +28,11 @@ test('IDs reales y conversaciones aisladas; ocultar y volver no las modifica', a
   await sesiones.iniciar('isabel-i')
   await sesiones.iniciar('gran-capitan')
   await sesiones.iniciar('quevedo')
-  assert.deepEqual(PERSONAJES_IA, { 'isabel-i': null, boabdil: 2, 'gran-capitan': 6, quevedo: 7 })
+  assert.deepEqual(PERSONAJES_IA, {
+    'isabel-i': 'Isabel I de Castilla', boabdil: 'Boabdil',
+    'gran-capitan': 'Gonzalo Fernández de Córdoba (el Gran Capitán)',
+    quevedo: 'Francisco de Quevedo',
+  })
   assert.deepEqual(ids, [1, 2, 6, 7])
   assert.equal(sesiones.obtener('isabel-i').mensajes.length, 3)
   assert.equal(sesiones.obtener('boabdil').mensajes.length, 3)
@@ -61,7 +69,7 @@ test('IDs reales y conversaciones aisladas; ocultar y volver no las modifica', a
 test('finalizar borra el UUID; una instancia nueva representa una recarga', async () => {
   const eliminados = []
   const cliente = {
-    buscarIsabel: async () => 1,
+    buscarPersonaje: async () => 1,
     crear: async () => 'uuid',
     enviar: async () => 'Bien',
     finalizar: async (uuid) => { eliminados.push(uuid) },
@@ -78,7 +86,7 @@ test('finalizar borra el UUID; una instancia nueva representa una recarga', asyn
 test('404 exige nueva audiencia y timeout conserva borrador sin reenvío', async () => {
   let llamadas = 0
   const sesiones = crearSesiones({
-    estado: async () => ({}),
+    buscarPersonaje: async () => 2,
     crear: async () => 'uuid',
     enviar: async () => { llamadas++; throw new ErrorAudiencia('http', 404) },
     finalizar: async () => null,
@@ -93,7 +101,7 @@ test('404 exige nueva audiencia y timeout conserva borrador sin reenvío', async
   assert.equal(sesiones.obtener('boabdil').caducada, false)
 
   const ambiguas = crearSesiones({
-    buscarIsabel: async () => 1, crear: async () => 'uuid',
+    buscarPersonaje: async () => 1, crear: async () => 'uuid',
     enviar: async () => { llamadas++; throw new ErrorAudiencia('tiempo') },
     finalizar: async () => null,
   })
@@ -109,7 +117,7 @@ test('rechaza dos envíos concurrentes sin duplicar turnos', async () => {
   let resolver
   let llamadas = 0
   const sesiones = crearSesiones({
-    buscarIsabel: async () => 1, crear: async () => 'uuid',
+    buscarPersonaje: async () => 1, crear: async () => 'uuid',
     enviar: async () => { llamadas++; return new Promise((resolve) => { resolver = resolve }) },
     finalizar: async () => null,
   })
@@ -129,7 +137,7 @@ test('Gran Capitán conserva errores de HTTP y evita repetir envíos de resultad
     let llamadas = 0
     const eliminados = []
     const sesiones = crearSesiones({
-      estado: async () => ({}),
+      buscarPersonaje: async () => 6,
       crear: async () => 'uuid-6',
       enviar: async () => { llamadas++; throw error },
       finalizar: async (uuid) => { eliminados.push(uuid) },
@@ -155,7 +163,7 @@ test('Isabel toma el ID del catálogo en cada sesión y nunca crea con un catál
   const creados = []
   const eliminados = []
   const sesiones = crearSesiones({
-    buscarIsabel: async () => idActual,
+    buscarPersonaje: async () => idActual,
     crear: async (id) => { creados.push(id); return `uuid-${id}` },
     enviar: async () => 'Respuesta',
     finalizar: async (uuid) => { eliminados.push(uuid) },
@@ -170,7 +178,7 @@ test('Isabel toma el ID del catálogo en cada sesión y nunca crea con un catál
   assert.deepEqual(sesiones.obtener('isabel-i').mensajes.map((m) => m.texto), [SALUDOS['isabel-i']])
 
   const fallida = crearSesiones({
-    buscarIsabel: async () => { throw new ErrorAudiencia('personaje') },
+    buscarPersonaje: async () => { throw new ErrorAudiencia('personaje') },
     crear: async () => { throw new Error('No debe crear') },
   })
   await fallida.iniciar('isabel-i')
@@ -182,7 +190,7 @@ test('un envío pendiente bloquea el cierre y el reinicio hasta resolver el turn
   let resolver
   let envios = 0
   const sesiones = crearSesiones({
-    buscarIsabel: async () => 1,
+    buscarPersonaje: async () => 1,
     crear: async () => 'uuid',
     enviar: async () => { envios++; return new Promise((resolve) => { resolver = resolve }) },
     finalizar: async () => null,
@@ -199,4 +207,60 @@ test('un envío pendiente bloquea el cierre y el reinicio hasta resolver el turn
   assert.equal(sesiones.obtener('isabel-i').mensajes.length, 0)
   await sesiones.iniciar('isabel-i')
   assert.deepEqual(sesiones.obtener('isabel-i').mensajes.map((m) => m.texto), [SALUDOS['isabel-i']])
+})
+
+test('IDs cambiantes, respuestas tardías y borradores no se cruzan entre personajes', async () => {
+  const nombres = []
+  const idPorNombre = {
+    'Isabel I de Castilla': 31, Boabdil: 32,
+    'Gonzalo Fernández de Córdoba (el Gran Capitán)': 36,
+    'Francisco de Quevedo': 37,
+  }
+  const pendientes = new Map()
+  const creados = []
+  const sesiones = crearSesiones({
+    buscarPersonaje: async (nombre) => { nombres.push(nombre); return idPorNombre[nombre] },
+    crear: async (id) => { creados.push(id); return `uuid-${id}` },
+    enviar: (uuid) => new Promise((resolve) => { pendientes.set(uuid, resolve) }),
+    finalizar: async () => null,
+  })
+  for (const id of Object.keys(PERSONAJES_IA)) await sesiones.iniciar(id)
+  assert.deepEqual(nombres, Object.values(PERSONAJES_IA))
+  assert.deepEqual(creados, [31, 32, 36, 37])
+  const primero = sesiones.enviar('boabdil', 'Pregunta nazarí')
+  const segundo = sesiones.enviar('quevedo', 'Pregunta literaria')
+  assert.equal(sesiones.obtener('boabdil').borrador, 'Pregunta nazarí')
+  assert.equal(sesiones.obtener('quevedo').borrador, 'Pregunta literaria')
+  assert.equal(sesiones.obtener('isabel-i').borrador, '')
+  pendientes.get('uuid-37')('Respuesta literaria')
+  await segundo
+  assert.equal(sesiones.obtener('boabdil').mensajes.length, 1)
+  pendientes.get('uuid-32')('Respuesta nazarí')
+  await primero
+  assert.deepEqual(sesiones.obtener('boabdil').mensajes.map((m) => m.texto),
+    [SALUDOS.boabdil, 'Pregunta nazarí', 'Respuesta nazarí'])
+  assert.deepEqual(sesiones.obtener('quevedo').mensajes.map((m) => m.texto),
+    [SALUDOS.quevedo, 'Pregunta literaria', 'Respuesta literaria'])
+  await sesiones.finalizar('boabdil')
+  assert.equal(sesiones.obtener('boabdil').mensajes.length, 0)
+  assert.equal(sesiones.obtener('quevedo').mensajes.length, 3)
+})
+
+test('un catálogo no disponible permite reintentar sin crear una conversación errónea', async () => {
+  let consultas = 0
+  let creaciones = 0
+  const sesiones = crearSesiones({
+    buscarPersonaje: async () => {
+      consultas++
+      if (consultas === 1) throw new ErrorAudiencia('http', 503)
+      return 42
+    },
+    crear: async () => { creaciones++; return 'uuid-42' },
+  })
+  await sesiones.iniciar('gran-capitan')
+  assert.equal(sesiones.obtener('gran-capitan').error.estado, 503)
+  assert.equal(creaciones, 0)
+  await sesiones.iniciar('gran-capitan')
+  assert.equal(creaciones, 1)
+  assert.equal(sesiones.obtener('gran-capitan').uuid, 'uuid-42')
 })

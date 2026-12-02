@@ -24,11 +24,10 @@ export function obtenerUrlApi({
   }
 }
 
-// El acceso público se abre primero solo para Isabel; en desarrollo se
-// conservan las audiencias locales ya existentes para los demás personajes.
-export const audienciaDisponible = (id = 'isabel-i', opciones = {}) =>
-  obtenerUrlApi(opciones) !== null &&
-  (!(opciones.produccion ?? import.meta.env?.PROD) || id === 'isabel-i')
+// Los cuatro personajes usan la misma audiencia cuando hay una API válida.
+export const audienciaDisponible = (id, opciones = {}) =>
+  ['isabel-i', 'boabdil', 'gran-capitan', 'quevedo'].includes(id) &&
+  obtenerUrlApi(opciones) !== null
 
 export class ErrorAudiencia extends Error {
   constructor(tipo, estado = null) {
@@ -83,19 +82,19 @@ export function crearCliente({
   })
 
   return {
-    async buscarIsabel() {
+    async buscarPersonaje(nombre) {
       const respuesta = await solicitar('/api/v1/characters')
       if (!Array.isArray(respuesta?.characters)) throw new ErrorAudiencia('formato')
-      // El contrato no ofrece slug estable: exigir el nombre exacto y único
-      // evita enviar preguntas a otra persona si el catálogo cambia.
-      const coincidencias = respuesta.characters.filter((personaje) =>
-        personaje?.name === 'Isabel I de Castilla' &&
-        Number.isSafeInteger(personaje.id) && personaje.id > 0)
-      if (coincidencias.length !== 1 ||
-        respuesta.characters.filter((personaje) => personaje?.name === 'Isabel I de Castilla').length !== 1) {
+      // El contrato no ofrece slug estable: el nombre debe coincidir
+      // exactamente y ni el nombre ni su ID pueden estar duplicados.
+      const coincidencias = respuesta.characters.filter((personaje) => personaje?.name === nombre)
+      const elegido = coincidencias[0]
+      if (coincidencias.length !== 1 || !Number.isSafeInteger(elegido.id) ||
+        elegido.id <= 0 ||
+        respuesta.characters.filter((personaje) => personaje?.id === elegido.id).length !== 1) {
         throw new ErrorAudiencia('personaje')
       }
-      return coincidencias[0].id
+      return elegido.id
     },
     async estado() {
       const respuesta = await solicitar('/health')

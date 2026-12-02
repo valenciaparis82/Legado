@@ -138,37 +138,42 @@ test('una URL pública HTTPS activa automáticamente el mismo contrato HTTP', as
   assert.deepEqual(destinos, ['https://api.legado.example/api/v1/conversations'])
 })
 
-test('el catálogo resuelve solo a Isabel con nombre exacto e ID válido y único', async () => {
+test('el catálogo resuelve los cuatro nombres exactos sin fijar IDs', async () => {
   const llamadas = []
+  const nombres = ['Isabel I de Castilla', 'Boabdil',
+    'Gonzalo Fernández de Córdoba (el Gran Capitán)', 'Francisco de Quevedo']
   const cliente = crearCliente({
     fetchImpl: async (url) => {
       llamadas.push(new URL(url).pathname)
-      return respuesta({ characters: [
-        { id: 17, name: 'Isabel I de Castilla' },
-        { id: 1, name: 'Isabel II de España' },
-      ] })
+      return respuesta({ characters: nombres.map((name, indice) => ({ id: indice + 17, name })) })
     },
   })
-  assert.equal(await cliente.buscarIsabel(), 17)
-  assert.deepEqual(llamadas, ['/api/v1/characters'])
+  for (const [indice, nombre] of nombres.entries()) {
+    assert.equal(await cliente.buscarPersonaje(nombre), indice + 17)
+  }
+  assert.deepEqual(llamadas, nombres.map(() => '/api/v1/characters'))
   for (const characters of [
     [], [{ id: 1, name: 'Isabel de Castilla' }],
     [{ id: 1, name: 'Isabel I de Castilla' }, { id: 2, name: 'Isabel I de Castilla' }],
     [{ id: 0, name: 'Isabel I de Castilla' }],
+    [{ id: 1, name: 'Isabel I de Castilla' }, { id: 1, name: 'Otro personaje' }],
   ]) {
     const ambiguo = crearCliente({ fetchImpl: async () => respuesta({ characters }) })
-    await assert.rejects(ambiguo.buscarIsabel(), (error) => error.tipo === 'personaje')
+    await assert.rejects(ambiguo.buscarPersonaje('Isabel I de Castilla'), (error) => error.tipo === 'personaje')
   }
   const malformado = crearCliente({ fetchImpl: async () => respuesta({ characters: null }) })
-  await assert.rejects(malformado.buscarIsabel(), (error) => error.tipo === 'formato')
+  await assert.rejects(malformado.buscarPersonaje('Boabdil'), (error) => error.tipo === 'formato')
 })
 
-test('solo Isabel tiene acceso público; el desarrollo conserva los cuatro accesos', () => {
+test('los cuatro tienen acceso público solo con URL válida', () => {
   for (const id of ['isabel-i', 'boabdil', 'gran-capitan', 'quevedo']) {
     assert.equal(audienciaDisponible(id, { produccion: false }), true)
     assert.equal(audienciaDisponible(id, {
       produccion: true, baseUrl: 'https://legado-ia.onrender.com',
-    }), id === 'isabel-i')
+    }), true)
+    assert.equal(audienciaDisponible(id, { produccion: true }), false)
   }
-  assert.equal(audienciaDisponible('isabel-i', { produccion: true }), false)
+  assert.equal(audienciaDisponible('fernando-ii', {
+    produccion: true, baseUrl: 'https://legado-ia.onrender.com',
+  }), false)
 })

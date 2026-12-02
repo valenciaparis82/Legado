@@ -1,8 +1,13 @@
 import { crearCliente, ErrorAudiencia } from './cliente.js'
 
-// Isabel se resuelve en el catálogo en cada conversación nueva; los otros
-// IDs siguen disponibles para las pruebas y el entorno de desarrollo local.
-export const PERSONAJES_IA = Object.freeze({ 'isabel-i': null, boabdil: 2, 'gran-capitan': 6, quevedo: 7 })
+// El catálogo público no ofrece slug: estos nombres exactos son la
+// correspondencia editorial entre una carta y su personaje en LEGADO-IA.
+export const PERSONAJES_IA = Object.freeze({
+  'isabel-i': 'Isabel I de Castilla',
+  boabdil: 'Boabdil',
+  'gran-capitan': 'Gonzalo Fernández de Córdoba (el Gran Capitán)',
+  quevedo: 'Francisco de Quevedo',
+})
 
 export const SALUDOS = Object.freeze({
   'isabel-i': 'Os concedo audiencia. Decidme, ¿qué deseáis conocer de mi reinado?',
@@ -37,9 +42,7 @@ export function crearSesiones(cliente = crearCliente()) {
     sesion.finalizada = false
     sesion.pendiente = (async () => {
       try {
-        const characterId = id === 'isabel-i'
-          ? await cliente.buscarIsabel()
-          : PERSONAJES_IA[id]
+        const characterId = await cliente.buscarPersonaje(PERSONAJES_IA[id])
         sesion.uuid = await cliente.crear(characterId)
         sesion.mensajes = [{ autor: 'personaje', texto: SALUDOS[id] }]
       } catch (error) {
