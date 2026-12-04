@@ -9,6 +9,7 @@ import { obtenerDesbloqueadas } from './coleccion/coleccion.js'
 import { crearExplorador } from './salas/explorador.js'
 import { crearColecciones } from './colecciones/colecciones.js'
 import { buscarColeccion } from './colecciones/catalogo.js'
+import { crearNavegacion } from './navegacion.js'
 
 const portada = `
   <header class="cabecera">
@@ -16,13 +17,7 @@ const portada = `
       <span class="marca">LEGADO</span>
       <span class="ornamento" aria-hidden="true">⚜</span>
     </div>
-    <nav aria-label="Navegación principal">
-      <ul class="navegacion">
-        <li><span aria-current="page">Inicio</span></li>
-        <li><a href="#/colecciones">Explorar</a></li>
-        <li><a href="#/album">Mi álbum</a></li>
-      </ul>
-    </nav>
+    ${crearNavegacion('inicio')}
   </header>
   <main>
     <section class="panel" aria-labelledby="titulo-portada">
@@ -111,7 +106,10 @@ function reclamarBoabdil() {
 function mostrarVista() {
   const esSala = window.location.hash === '#/prologo/sala-01'
   const esSala02 = window.location.hash === '#/prologo/sala-02'
+  // Las rutas antiguas abren el mismo explorador, sin pantalla intermedia.
   const rutaSalas = window.location.hash === '#/salas'
+    || window.location.hash === '#/recorridos'
+    || window.location.hash === '#/recorridos/monarquia-hispanica'
   const rutaColecciones = window.location.hash === '#/colecciones'
   const idColeccion = window.location.hash.match(/^#\/colecciones\/([a-z0-9-]+)$/)?.[1]
   const coleccion = buscarColeccion(idColeccion)

@@ -10,6 +10,7 @@ import { biografiaBoabdil } from './biografia-boabdil.js'
 import { biografiaGranCapitan } from './biografia-gran-capitan.js'
 import { biografiaQuevedo } from './biografia-quevedo.js'
 import { plantillaAudiencia, iniciarAudiencia } from './audiencia.js'
+import { crearNavegacion } from '../navegacion.js'
 
 const biografias = { 'isabel-i': biografiaIsabel, boabdil: biografiaBoabdil, 'gran-capitan': biografiaGranCapitan, quevedo: biografiaQuevedo }
 const TOTAL_POSICIONES = 12
@@ -162,7 +163,8 @@ export function crearAlbum(idSeleccionado = '', idColeccion = '') {
   const elegida = cartas.find((carta) => carta.id === idSeleccionado && desbloqueadas.includes(carta.id))
   const lista = coleccion ? coleccion.cartas : cartas.map((carta) => carta.id)
   const totalDescubiertas = lista.filter((id) => desbloqueadas.includes(id)).length
-  return `<div class="album">${elegida ? '' : encabezado(totalDescubiertas, coleccion)}${errorDeColeccion ? '<p class="album-error-coleccion" role="alert">No se pudo leer la colección de este navegador. Isabel y Boabdil podrían aparecer bloqueados.</p>' : ''}${elegida ? ficha(elegida, coleccion) : galeria(desbloqueadas, coleccion)}</div>`
+  const enColeccion = Boolean(coleccion && (!elegida || coleccion.cartas.includes(elegida.id)))
+  return `<div class="album">${crearNavegacion(enColeccion ? 'explorar' : 'album')}${elegida ? '' : encabezado(totalDescubiertas, coleccion)}${errorDeColeccion ? '<p class="album-error-coleccion" role="alert">No se pudo leer la colección de este navegador. Isabel y Boabdil podrían aparecer bloqueados.</p>' : ''}${elegida ? ficha(elegida, coleccion) : galeria(desbloqueadas, coleccion)}</div>`
 }
 
 export function iniciarAlbum(raiz) {

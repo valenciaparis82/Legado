@@ -1,5 +1,6 @@
 import './colecciones.css'
 import { colecciones, vistaPreviaBlas } from './catalogo.js'
+import { crearNavegacion } from '../navegacion.js'
 
 // Vite convierte las rutas de los PNG aportados en URL válidas también para el build.
 // El ID relaciona cada colección con su recurso sin duplicar rutas en el catálogo.
@@ -22,13 +23,13 @@ export function crearColecciones() {
     <div class="colecciones">
       <header class="colecciones-cabecera">
         <a href="#/" aria-label="Ir al inicio de LEGADO">LEGADO</a>
-        <a href="#/album">Mi álbum</a>
+        ${crearNavegacion('explorar')}
       </header>
       <main class="colecciones-contenido">
         <div class="colecciones-apertura">
           <p>LEGADO · ARCHIVO DE COLECCIONES</p>
           <h1 tabindex="-1">Colecciones temáticas</h1>
-          <p>Cuatro recorridos para explorar el museo.</p>
+          <p>Cuatro colecciones de cartas para explorar el museo.</p>
         </div>
         <div class="colecciones-lista">
           ${colecciones.map((coleccion, indice) => {
@@ -39,12 +40,6 @@ export function crearColecciones() {
                 <span class="colecciones-numero">COLECCIÓN ${String(indice + 1).padStart(2, '0')}</span>
                 <h2 id="coleccion-${coleccion.id}"><a href="#/colecciones/${coleccion.id}">${coleccion.titulo} <span aria-hidden="true">→</span></a></h2>
                 <p class="colecciones-descripcion">${coleccion.descripcion}</p>
-                ${coleccion.salas ? `
-                  <a class="colecciones-salas" href="#/salas">Explorar las salas 01 y 02 <span aria-hidden="true">→</span></a>` : ''}
-                ${coleccion.id === 'grandes-guerreros' ? `
-                  <article class="colecciones-futura">
-                    <p>${vistaPreviaBlas.titulo} · ${vistaPreviaBlas.protagonista} · ${vistaPreviaBlas.estado}</p>
-                  </article>` : ''}
               </div>
               ${imagen ? `<figure class="colecciones-ilustracion">
                 <img src="${imagen}" alt="${descripciones[coleccion.id]}" loading="lazy" width="1672" height="941" />
@@ -52,6 +47,10 @@ export function crearColecciones() {
             </section>`
           }).join('')}
         </div>
+        <aside class="colecciones-proximamente" aria-labelledby="colecciones-proximamente-titulo">
+          <h2 id="colecciones-proximamente-titulo">Próximamente</h2>
+          <p>${vistaPreviaBlas.titulo} · ${vistaPreviaBlas.protagonista} · ${vistaPreviaBlas.estado}</p>
+        </aside>
       </main>
     </div>`
 }

@@ -1,11 +1,10 @@
-// Las colecciones son perspectivas sobre las mismas cartas y salas;
+// Las colecciones son perspectivas sobre las mismas cartas;
 // una referencia compartida nunca crea una segunda recompensa.
 export const colecciones = [
   {
     id: 'monarquia-hispanica',
     titulo: 'La Monarquía Hispánica',
     descripcion: 'Personajes y protagonistas de la historia de la Monarquía Hispánica. Boabdil figura por el contexto de Granada, no como monarca de esta.',
-    salas: ['sala-01', 'sala-02'],
     cartas: ['isabel-i', 'boabdil'],
     posiciones: 8,
   },

@@ -7,6 +7,8 @@
 .colecciones a:focus-visible { outline: 3px solid #e5c78d; outline-offset: 5px; }
 .colecciones-cabecera {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   max-width: 82rem;
@@ -14,8 +16,9 @@
   padding: 1.2rem clamp(1rem, 4vw, 3rem);
   border-bottom: 1px solid #b08a51;
 }
+.colecciones-cabecera .navegacion { font-size: clamp(1rem, 1.4vw, 1.2rem); }
 .colecciones a { color: #e5c78d; text-underline-offset: 0.25em; }
-.colecciones-cabecera a:first-child { letter-spacing: 0.2em; text-decoration: none; }
+.colecciones-cabecera > a:first-child { letter-spacing: 0.2em; text-decoration: none; }
 .colecciones-contenido { max-width: 82rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; }
 .colecciones-apertura { max-width: 42rem; margin: 0 auto 2rem; text-align: center; }
 .colecciones-apertura > p:first-child, .colecciones-numero {
@@ -41,13 +44,19 @@
 .colecciones-area h2 span { color: #e5c78d; font-size: 0.8em; }
 .colecciones-area p { color: #e1d2b7; }
 .colecciones-descripcion { margin: 0.4rem 0; line-height: 1.3; }
-.colecciones-salas { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.colecciones-futura {
-  margin-top: 0.4rem;
-  padding: 0 0 0 0.7rem;
-  border-left: 1px solid #927a56;
+.colecciones-proximamente {
+  margin-top: 2.5rem;
+  padding: 1rem clamp(1rem, 2.5vw, 2rem);
+  border-top: 1px solid #927a56;
+  color: #e1d2b7;
 }
-.colecciones-futura p { margin: 0; font-size: 0.88rem; }
+.colecciones-proximamente h2 {
+  margin: 0 0 0.4rem;
+  color: #e5c78d;
+  font-size: 1.15rem;
+  font-weight: normal;
+}
+.colecciones-proximamente p { margin: 0; }
 /* La altura de la imagen no se suma al lienzo original completo: los rostros
    permanecen arriba, mientras la zona inferior se adapta a la portada breve. */
 .colecciones-ilustracion {
@@ -78,6 +87,7 @@
   background: linear-gradient(to bottom, #0b2232eb 0%, #0b223280 8%, transparent 19%);
 }
 @media (max-width: 760px) {
+  .colecciones-cabecera .navegacion { font-size: 1rem; }
   .colecciones-lista { grid-template-columns: minmax(0, 1fr); }
   .colecciones-ilustracion { height: auto; flex: none; overflow: visible; }
   .colecciones-ilustracion img { height: auto; object-fit: contain; }

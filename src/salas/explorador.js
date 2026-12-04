@@ -3,6 +3,7 @@ import reyes from '../../images/prologo/escena-01/prologo-01-reyes-catolicos.png
 import granada from '../../images/sala-02/granada-1491.png'
 import { salas } from './catalogo.js'
 import { estadoDeSala } from './progreso.js'
+import { crearNavegacion } from '../navegacion.js'
 
 const imagenes = { reyes, granada }
 
@@ -51,7 +52,7 @@ export function crearExplorador(almacen = window.localStorage) {
     <div class="explorador">
       <header class="explorador-cabecera">
         <a class="explorador-marca" href="#/" aria-label="Ir a la portada de LEGADO">LEGADO</a>
-        <a class="explorador-volver" href="#/">Volver a la portada</a>
+        ${crearNavegacion('salas')}
       </header>
       <main class="explorador-contenido">
         <section class="explorador-apertura" aria-labelledby="titulo-explorador">

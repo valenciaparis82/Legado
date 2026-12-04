@@ -4,6 +4,12 @@
 
 Diseño de la portada que ve el visitante al entrar en LEGADO, previo al prólogo histórico. Especificación aprobada por el propietario para la portada. Sala 01 constituye el prólogo completo del MVP; «Explorar» sigue pendiente. «Mi álbum» ya es un destino real por decisión posterior aprobada, sin rediseño de la portada.
 
+**Estado posterior (2026-12-04):** «Explorar» ya abre las cuatro colecciones en `#/colecciones`. El propietario aprobó añadir el enlace secundario visible «Recorridos históricos» a `#/recorridos` junto al CTA principal, conservando «Comenzar mi viaje» hacia Sala 01 y la composición del hero. Las referencias de más abajo a «Explorar» como futuro y a un footer sin nuevos accesos describen la primera fase, no el estado vigente; el footer permanece intacto.
+
+**Ajuste posterior aprobado (2026-12-04):** sustituye solo aquel acceso secundario por la pestaña «Salas» en la navegación principal. Orden vigente: Inicio · Salas · Explorar · Mi álbum. «Salas» conduce a `#/recorridos`; el CTA «Comenzar mi viaje» conserva texto, estilo y destino. La cabecera admite distribución en más de una fila cuando falta espacio; el hero y el footer no se rediseñan.
+
+**Navegación vigente tras simplificación (2026-12-04):** la pestaña «Salas» conduce directamente a `#/salas`, donde se muestran las dos experiencias existentes. `#/recorridos` y `#/recorridos/monarquia-hispanica` son alias compatibles del mismo explorador, sin pantalla intermedia. Las frases anteriores describen decisiones ya superadas; el CTA del prólogo y las otras tres pestañas no cambian.
+
 La captura aportada externamente por el propietario es una **referencia de composición y color**, no un recurso definitivo ni una imagen que deba utilizarse como fondo de la interfaz. Su ruta local no se registra para evitar divulgar información del equipo. La ilustración real del proyecto es diferente a la que aparece en esa captura.
 
 ## Objetivo y usuario

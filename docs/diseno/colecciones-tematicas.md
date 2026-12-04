@@ -39,3 +39,25 @@ Las referencias anteriores a tres cartas y a contenidos «en preparación» desc
 El Gran Capitán ya dispone de biografía y reverso con textos aportados por el propietario, además de audiencia vinculada a `character_id: 6`. Quevedo es una carta ÉPICA inicial con biografía, reverso y audiencia vinculada a `character_id: 7`; sus dos PNG se identifican como recreaciones artísticas con IA según el propietario. Las fichas siguen utilizando el mismo catálogo, las mismas reglas de desbloqueo y el mismo regreso contextual. Las audiencias son recreaciones narrativas, no testimonios ni fuentes históricas; la documentación de procedencia y límites de Quevedo está en `docs/recursos/fuentes-carta-quevedo.md`.
 
 El propietario ha aprobado visualmente las cartas de Gran Capitán y Quevedo y comunica haber probado con Gemini la audiencia del Gran Capitán (envío, respuesta, ocultación, recuperación y finalización). Es una **verificación comunicada por el propietario**, no una prueba reproducida por este asistente. Siguen pendientes una revisión responsive y de accesibilidad completa y una prueba real de la audiencia de Quevedo; no se atribuyen al propietario validaciones que no haya comunicado.
+
+## Evolución aprobada: recorridos narrativos separados (2026-12-04)
+
+Esta decisión sustituye la navegación anterior de `#/colecciones` hacia `#/salas`, descrita en las fases de noviembre; no cambia el contenido ni el progreso de las salas o cartas.
+
+- Inicio mantiene «Comenzar mi viaje» hacia Sala 01 y añade un enlace secundario visible «Recorridos históricos» a `#/recorridos`, sin sustituir el hero. «Explorar» sigue enlazando a las cuatro colecciones temáticas.
+- `#/recorridos` muestra solo «La Monarquía Hispánica»; `#/recorridos/monarquia-hispanica` abre el explorador de Sala 01 y Sala 02. La antigua `#/salas` sigue mostrando ese mismo explorador como ruta compatible, incluidos los regresos ya existentes de Sala 02 y del estuche.
+- `#/colecciones` contiene solo cuatro portadas de álbumes temáticos. La vista previa de Blas de Lezo se conserva aparte, bajo «Próximamente», sin enlace ni apariencia de quinta colección. No se crean nuevas salas ni personajes.
+- Los cuatro álbumes temáticos y el álbum general reutilizan sus fichas y la disponibilidad compartida en `legado:coleccion:v1` (más las cartas iniciales derivadas); los parámetros de regreso contextual no desbloquean cartas. No se modifica la persistencia, la recompensa, las biografías ni las audiencias.
+- La portada del recorrido reutiliza el lenguaje del explorador de salas; sin imágenes nuevas ni cambios de identidad. Pendiente comprobar composición, foco, teclado, contraste y respuesta en navegador y dispositivos reales.
+
+## Ajuste aprobado: navegación principal compartida (2026-12-04)
+
+Esta decisión sustituye únicamente el acceso secundario de Inicio descrito arriba. Las cuatro pestañas, en orden Inicio · Salas · Explorar · Mi álbum, se generan desde una sola plantilla: Inicio, portada de recorridos, explorador (`#/recorridos/monarquia-hispanica` y `#/salas`), Colecciones y álbumes. «Salas» conduce a `#/recorridos`; «Explorar» permanece en `#/colecciones`. El álbum temático y sus fichas con contexto válido marcan «Explorar»; el álbum general y las fichas sin contexto válido marcan «Mi álbum». La pestaña de la sección visible usa `aria-current="page"`.
+
+Sala 01 y Sala 02 conservan sus cabeceras inmersivas y controles de regreso existentes: no incorporan la barra completa para no reducir el escenario ni alterar su composición, audio o recompensas. En esas escenas no existe pestaña que deba marcarse. La navegación principal debe poder partirse en filas en móvil, conservar foco visible y no ocultar destinos. Pendiente revisión visual a distintos anchos y con teclado.
+
+## Simplificación aprobada: salas sin pantalla intermedia (2026-12-04)
+
+Esta decisión reemplaza únicamente la entrada anterior por recorrido: «Salas» enlaza a `#/salas` y presenta directamente dos tarjetas con imágenes y accesos independientes a `#/prologo/sala-01` y `#/prologo/sala-02`. `#/recorridos` y `#/recorridos/monarquia-hispanica` siguen funcionando como alias del **mismo** explorador, sin tarjeta de selección previa ni enlace de regreso circular. La plantilla anterior `src/salas/recorridos.js` se conserva sin usar, pendiente de revisar su retirada después de validar la navegación.
+
+Las dos salas empiezan en estado «descubierta» y son visitables desde el principio. Sala 02 **no está condicionada** al cierre de Sala 01 en el prototipo actual; solo se considera «completada» cuando se obtiene la carta de Boabdil mediante sus condiciones existentes. La Sala 01 se completa al obtener Isabel. Ni las claves de progreso ni el bloqueo de la recompensa se modifican. Las cuatro colecciones, álbumes, biografías y audiencias quedan separados de las salas y sin cambios.

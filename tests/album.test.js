@@ -15,6 +15,7 @@ test('el álbum directo y la selección respetan el desbloqueo sin iniciar estuc
       },
     }
     const bloqueado = crearAlbum('isabel-i')
+    assert.match(bloqueado, /href="#\/album" aria-current="page">Mi álbum/)
     assert.match(bloqueado, /Isabel I de Castilla, bloqueada/)
     assert.match(bloqueado, /Boabdil, bloqueada/)
     assert.doesNotMatch(crearAlbum('boabdil'), /class="album-detalle"/)
@@ -30,6 +31,7 @@ test('el álbum directo y la selección respetan el desbloqueo sin iniciar estuc
     assert.equal((bloqueado.match(/class="album-hueco"/g) ?? []).length, 4)
     assert.equal((bloqueado.match(/class="album-hueco album-reserva"/g) ?? []).length, 8)
     const monarquia = crearAlbum('', 'monarquia-hispanica')
+    assert.match(monarquia, /href="#\/colecciones" aria-current="page">Explorar/)
     assert.match(monarquia, /La Monarquía Hispánica/)
     assert.match(monarquia, /0 de 8 posiciones disponibles/)
     assert.equal((monarquia.match(/class="album-hueco"/g) ?? []).length, 2)
@@ -48,7 +50,9 @@ test('el álbum directo y la selección respetan el desbloqueo sin iniciar estuc
     assert.match(arte, /href="#\/album\?carta=quevedo&amp;desde=arte-ciencia-pensamiento"/)
     assert.doesNotMatch(arte, /href="#\/album\?carta=isabel-i/)
     assert.match(crearAlbum('gran-capitan', 'grandes-guerreros'), /href="#\/colecciones\/grandes-guerreros"/)
+    assert.match(crearAlbum('gran-capitan', 'grandes-guerreros'), /href="#\/colecciones" aria-current="page">Explorar/)
     assert.match(crearAlbum('gran-capitan', 'mujeres-historia'), /href="#\/album".*Volver al álbum/)
+    assert.match(crearAlbum('gran-capitan', 'mujeres-historia'), /href="#\/album" aria-current="page">Mi álbum/)
     assert.match(crearAlbum('gran-capitan', 'desconocida'), /href="#\/album".*Volver al álbum/)
     assert.doesNotMatch(crearAlbum('isabel-i', 'mujeres-historia'), /class="album-detalle"/)
     guardarCarta('isabel-i', window.localStorage)
