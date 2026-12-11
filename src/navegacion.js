@@ -5,7 +5,7 @@ import './navegacion.css'
 const destinos = [
   { id: 'inicio', texto: 'Inicio', ruta: '#/' },
   { id: 'salas', texto: 'Salas', ruta: '#/salas' },
-  { id: 'explorar', texto: 'Explorar', ruta: '#/colecciones' },
+  { id: 'explorar', texto: 'Colecciones', ruta: '#/colecciones' },
   { id: 'album', texto: 'Mi álbum', ruta: '#/album' },
 ]
 

@@ -32,9 +32,3 @@ export const colecciones = [
 ]
 
 export const buscarColeccion = (id) => colecciones.find((coleccion) => coleccion.id === id)
-
-export const vistaPreviaBlas = {
-  titulo: 'Cartagena de Indias, 1741',
-  protagonista: 'Blas de Lezo',
-  estado: 'Próximamente',
-}

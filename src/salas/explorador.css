@@ -162,6 +162,9 @@
 }
 .explorador-sala img { transition: transform 500ms ease; }
 .explorador-sala--preparacion { border-color: #927a56; }
+.explorador-sala--preparacion .explorador-sala-contenido {
+  background: linear-gradient(145deg, #102b3b, #061725);
+}
 .explorador-sala--preparacion img { filter: saturate(0.72) brightness(0.82); }
 .explorador-error {
   grid-column: 1 / -1;

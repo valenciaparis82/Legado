@@ -1,5 +1,5 @@
 import './colecciones.css'
-import { colecciones, vistaPreviaBlas } from './catalogo.js'
+import { colecciones } from './catalogo.js'
 import { crearNavegacion } from '../navegacion.js'
 
 // Vite convierte las rutas de los PNG aportados en URL válidas también para el build.
@@ -47,10 +47,6 @@ export function crearColecciones() {
             </section>`
           }).join('')}
         </div>
-        <aside class="colecciones-proximamente" aria-labelledby="colecciones-proximamente-titulo">
-          <h2 id="colecciones-proximamente-titulo">Próximamente</h2>
-          <p>${vistaPreviaBlas.titulo} · ${vistaPreviaBlas.protagonista} · ${vistaPreviaBlas.estado}</p>
-        </aside>
       </main>
     </div>`
 }

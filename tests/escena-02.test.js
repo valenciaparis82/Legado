@@ -5,6 +5,7 @@ import { leerVtt, momentoEn, subtituloEn } from '../src/prologo/sincronizacion.j
 import { momentosSala02 } from '../src/prologo/momentos-sala-02.js'
 import { iniciarReproductor } from '../src/prologo/reproductor.js'
 import { situacionesConsejo, leerProgresoConsejo, evaluarConsejo, puedeReclamarConsejo } from '../src/prologo/consejo-sala-02.js'
+import { createServer } from 'vite'
 
 const vtt = readFileSync(new URL('../audio/sala-02/conquista-granada.vtt', import.meta.url), 'utf8')
 const pistas = leerVtt(vtt)
@@ -20,7 +21,7 @@ function elemento(dataset = {}) {
     },
     setAttribute(nombre, valor) { this.atributos[nombre] = valor },
     addEventListener(nombre, accion) { this.eventos[nombre] = accion },
-    emitir(nombre) { this.eventos[nombre]?.() },
+    emitir(nombre, evento) { this.eventos[nombre]?.(evento) },
   }
 }
 
@@ -300,7 +301,7 @@ test('solo se recupera progreso válido y el acceso del consejo depende del cier
   assert.match(escena, /if \(!consejoVisible \|\| !acreditada\) return/)
   assert.match(escena, /seguimiento acredita escucha efectiva/)
   assert.match(escena, /escribirSesion\(CLAVE_CONSEJO, String\(resueltas\)\)/)
-  assert.match(escena, /resueltas = 0[\s\S]*?escribirSesion\(CLAVE_CONSEJO, '0'\)/)
+  assert.match(escena, /let resueltas = leerProgresoConsejo\(leerSesion\(CLAVE_CONSEJO\)\)/)
   assert.match(escena, /origenDocumento === 'consejo' && consejoVisible/)
   assert.doesNotMatch(escena, /legado:coleccion:v1|legado:salas:v1|concluirYGuardar/)
 })
@@ -320,4 +321,140 @@ test('la reclamación exige escucha, tres aciertos y la vista final, no un simpl
   assert.match(escena, /if \(alReclamar\(\)\) return/)
   assert.match(escena, /Reclamar mi legado/)
   assert.match(escena, /obtenerDesbloqueadas\(\)\.includes\('boabdil'\)/)
+})
+
+test('el último acierto muestra directamente el cierre y deja solo dos acciones', () => {
+  const escena = readFileSync(new URL('../src/prologo/escena-02.js', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../src/prologo/escena-02.css', import.meta.url), 'utf8')
+  const acciones = escena.split('<div class="sala-02-final-acciones">')[1].split('</div>')[0]
+  assert.equal((acciones.match(/<(?:button|a)\b/g) ?? []).length, 3) // Uno de los dos primeros está oculto.
+  assert.match(acciones, /class="sala-02-reclamar">Reclamar mi legado/)
+  assert.match(acciones, /class="sala-02-album-final"[^>]*hidden>Ver en mi álbum/)
+  assert.match(acciones, /href="#\/salas">Volver a las salas/)
+  assert.doesNotMatch(acciones, /Reiniciar/)
+  assert.match(escena, /reclamar\.hidden = obtenida/)
+  assert.match(escena, /album\.hidden = !obtenida/)
+  assert.match(escena, /consejo\.querySelector\('\.sala-02-consejo-pie'\)\.hidden = true/)
+  assert.match(escena, /if \(resueltas === situacionesConsejo\.length\) \{[\s\S]*?mostrarFinal\(\)[\s\S]*?return/)
+  assert.doesNotMatch(escena, /Ver el cierre/)
+  assert.match(css, /\.sala-02-consejo \[hidden\][\s\S]*?display: none !important/)
+  assert.match(css, /\.sala-02-consejo \.sala-02-continuar/)
+  assert.match(css, /\.sala-02-examinar\s*\{[^}]*font-weight: bold/)
+})
+
+test('el botón único del pie aparece tras I y II, avanza al activarlo y no aparece en el final', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+  const ventanaAnterior = globalThis.window
+  const datos = new Map([
+    ['legado:sala-02-escucha:v1', 'acreditada'],
+    ['legado:sala-02-consejo:v1', '0'],
+  ])
+  globalThis.window = {
+    sessionStorage: {
+      getItem: (clave) => datos.get(clave) ?? null,
+      setItem: (clave, valor) => datos.set(clave, valor),
+    },
+    localStorage: { getItem: () => null },
+  }
+  try {
+    const { iniciarSala02 } = await vite.ssrLoadModule('/src/prologo/escena-02.js')
+    const crear = () => ({
+      ...elemento(), focus() { this.enfocado = true },
+      querySelector(selector) { return this.hijos?.[selector] },
+    })
+    const raiz = crear()
+    const consejo = crear()
+    const paso = crear()
+    const respuesta = crear()
+    const galeria = crear()
+    galeria.style = { setProperty() {} }
+    galeria.querySelectorAll = () => []
+    respuesta.hijos = {
+      '.sala-02-resultado': crear(), '.sala-02-explicacion': crear(),
+    }
+    const opciones = crear()
+    let seleccion = null
+    paso.hijos = {
+      '.sala-02-paso-indicador': crear(), '.sala-02-paso-titulo': crear(),
+      '.sala-02-paso-contexto': crear(), '.sala-02-opciones': opciones,
+      '.sala-02-respuesta': respuesta, '.sala-02-confirmar': crear(),
+      'input[name="interpretacion"]:checked': null,
+    }
+    paso.querySelector = (selector) => selector === 'input[name="interpretacion"]:checked'
+      ? seleccion : paso.hijos[selector]
+    consejo.hijos = Object.fromEntries([
+      '.sala-02-consejo-titulo', '.sala-02-consejo-pie', '.sala-02-consejo-intro',
+      '.sala-02-consejo-final', '.sala-02-continuar', '.sala-02-ultima-explicacion',
+      '.sala-02-reclamar', '.sala-02-album-final', '.sala-02-reclamar-error',
+      '.sala-02-salir-consejo', '.sala-02-comenzar', '.sala-02-formulario',
+      '.sala-02-final-titulo', '.sala-02-consultar',
+    ].map((selector) => [selector, crear()]))
+    consejo.hijos['.sala-02-consejo-paso'] = paso
+    consejo.hijos['.sala-02-opciones'] = opciones
+    const continuar = consejo.hijos['.sala-02-continuar']
+    continuar.hidden = true
+    const documento = crear()
+    documento.showModal = () => { documento.open = true }
+    documento.close = () => { documento.open = false; documento.emitir('close') }
+    const paginas = [crear(), crear(), crear()]
+    paginas.forEach((pagina) => { pagina.hijos = { h3: crear() } })
+    const audio = { ...crear(), currentTime: 0, duration: 108.747755,
+      paused: true, ended: false, muted: false, async play() { this.paused = false; this.emitir('play') },
+      pause() { this.paused = true; this.emitir('pause') } }
+    raiz.hijos = Object.fromEntries([
+      '.sala-02-examinar', '.sala-02-cerrar', '.sala-02-anterior',
+      '.sala-02-siguiente', '.sala-02-pagina-indicador', '.sala-02-invitacion',
+      '.sala-02', '.sala-escena-descripcion', '.sala-02-cabecera',
+      '.sala-02-apertura', '.sala-02-subtitulos', '.sala-02-visita',
+      '.sala-02-al-consejo', '.sala-reproducir', '.sala-repetir',
+      '.sala-silencio', '.sala-progreso', '.sala-tiempo-actual',
+      '.sala-tiempo-total', '.sala-estado', '#subtitulos-sala',
+      '.sala-subtitulo-actual', '.sala-control-subtitulos', '.sala-02-escenario',
+    ].map((selector) => [selector, crear()]))
+    raiz.hijos['.sala-02-galeria'] = galeria
+    raiz.hijos['.sala-02-consejo'] = consejo
+    raiz.hijos['.sala-02-consultar'] = consejo.hijos['.sala-02-consultar']
+    raiz.hijos['.sala-02-introduccion'] = documento
+    raiz.hijos['.sala-medio'] = audio
+    raiz.querySelectorAll = () => paginas
+    iniciarSala02(raiz)
+    raiz.hijos['.sala-02-examinar'].emitir('click')
+    raiz.hijos['.sala-02-siguiente'].emitir('click')
+    raiz.hijos['.sala-02-siguiente'].emitir('click')
+    raiz.hijos['.sala-02-al-consejo'].emitir('click')
+    consejo.hijos['.sala-02-comenzar'].emitir('click')
+    for (let indice = 0; indice < 3; indice++) {
+      seleccion = { value: String(situacionesConsejo[indice].correcta) }
+      consejo.hijos['.sala-02-formulario'].emitir('submit', { preventDefault() {} })
+      if (indice < 2) {
+        assert.equal(continuar.hidden, false)
+        assert.equal(consejo.hijos['.sala-02-consejo-pie'].hidden, false)
+        assert.equal(respuesta.hijos['.sala-02-explicacion'].textContent, situacionesConsejo[indice].explicacion)
+        assert.equal(datos.get('legado:sala-02-consejo:v1'), String(indice + 1))
+        continuar.emitir('click') // Simula la activación del botón nativo; teclado real pendiente de navegador.
+        assert.equal(continuar.hidden, true)
+      } else {
+        assert.equal(continuar.hidden, true)
+        assert.equal(consejo.hijos['.sala-02-consejo-pie'].hidden, true)
+        assert.equal(consejo.hijos['.sala-02-consejo-final'].hidden, false)
+      }
+    }
+  } finally {
+    globalThis.window = ventanaAnterior
+    await vite.close()
+  }
+})
+
+test('la única continuación está fuera del cuerpo desplazable y el pie móvil reserva espacio', () => {
+  const escena = readFileSync(new URL('../src/prologo/escena-02.js', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../src/prologo/escena-02.css', import.meta.url), 'utf8')
+  assert.equal((escena.match(/class="sala-02-continuar"/g) ?? []).length, 1)
+  const cuerpo = escena.split('<div class="sala-02-consejo-cuerpo">')[1].split('<div class="sala-02-consejo-pie">')[0]
+  assert.doesNotMatch(cuerpo, /class="sala-02-continuar"/)
+  assert.match(escena, /<div class="sala-02-consejo-pie">\s*<button type="button" class="sala-02-continuar" hidden>/)
+  assert.match(css, /\.sala-02-consejo-cuerpo\s*\{[^}]*overflow-y: auto/)
+  assert.match(css, /\.sala-02-consejo-pie\s*\{[^}]*flex-shrink: 0/)
+  assert.match(css, /@media \(max-width: 760px\), \(max-height: 650px\)[\s\S]*?\.sala-02-consejo-panel\s*\{[^}]*max-height: calc\(100dvh - 1rem\)/)
+  assert.match(css, /\.sala-02-consejo-pie\s*\{ position: sticky; bottom: 0; background: #0a2130; \}/)
+  assert.match(css, /\.sala-02-consejo \.sala-02-continuar,[\s\S]*?background: var\(--sala-oro\)/)
 })

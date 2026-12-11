@@ -245,11 +245,16 @@
   cursor: pointer;
 }
 .sala-02-examinar {
-  padding: 0.6rem 1.3rem;
+  padding: 0.7rem 1.5rem;
   font-size: clamp(1rem, 1.4vw, 1.3rem);
   letter-spacing: 0.035em;
+  font-weight: bold;
+  background: var(--sala-oro);
+  color: #081723;
+  box-shadow: 0 0 1rem #e5b76655;
 }
-.sala-02-examinar:hover,
+.sala-02-examinar:hover { background: #f0cf93; }
+.sala-02-examinar:focus-visible { outline: 3px solid var(--sala-pergamino); outline-offset: 3px; }
 .sala-02-introduccion button:not(:disabled):hover { background: #1b4050; }
 .sala-02-examinar[hidden] { display: none; }
 .sala-02-consejo {
@@ -347,12 +352,23 @@
   cursor: pointer;
 }
 .sala-02-consejo :is(button, .sala-02-final-acciones a):hover { background: #1b4050; }
+.sala-02-consejo .sala-02-continuar,
+.sala-02-consejo .sala-02-reclamar,
+.sala-02-consejo .sala-02-final-acciones .sala-02-album-final {
+  background: var(--sala-oro);
+  color: #081723;
+  font-weight: bold;
+}
+.sala-02-consejo :is(.sala-02-continuar, .sala-02-reclamar, .sala-02-album-final):hover { background: #f0cf93; }
+.sala-02-consejo .sala-02-final-acciones .sala-02-album-final:hover { background: #f0cf93; }
 .sala-02-consejo-pie {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.6rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--sala-linea);
+  flex-shrink: 0;
 }
 .sala-02-salir-consejo { margin-left: auto; }
 .sala-02-consejo-titulo:focus-visible,
@@ -434,8 +450,10 @@
     display: block;
     padding: 0.5rem 0;
   }
-  .sala-02-consejo-panel { width: 100%; max-height: none; }
-  .sala-02-consejo-cuerpo { overflow: visible; }
+  /* El pie permanece fuera del área desplazable también en pantallas bajas. */
+  .sala-02-consejo-panel { width: 100%; max-height: calc(100dvh - 1rem); }
+  .sala-02-consejo-cuerpo { overflow-y: auto; }
+  .sala-02-consejo-pie { position: sticky; bottom: 0; background: #0a2130; }
   .sala-02-documento {
     position: relative;
     inset: auto;

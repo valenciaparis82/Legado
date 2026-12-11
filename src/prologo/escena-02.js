@@ -93,6 +93,8 @@ export function iniciarSala02(contenedor, alReclamar = () => false) {
   }
 
   function mostrarIntroduccion() {
+    consejo.querySelector('.sala-02-consejo-pie').hidden = false
+    consejo.querySelector('.sala-02-continuar').hidden = true
     consejo.querySelector('.sala-02-consejo-intro').hidden = false
     consejo.querySelector('.sala-02-consejo-paso').hidden = true
     consejo.querySelector('.sala-02-consejo-final').hidden = true
@@ -100,6 +102,7 @@ export function iniciarSala02(contenedor, alReclamar = () => false) {
   }
 
   function mostrarSituacion() {
+    consejo.querySelector('.sala-02-consejo-pie').hidden = false
     const situacion = situacionesConsejo[resueltas]
     const paso = consejo.querySelector('.sala-02-consejo-paso')
     consejo.querySelector('.sala-02-consejo-intro').hidden = true
@@ -116,7 +119,7 @@ export function iniciarSala02(contenedor, alReclamar = () => false) {
     paso.querySelector('.sala-02-respuesta').hidden = true
     paso.querySelector('.sala-02-confirmar').hidden = false
     paso.querySelector('.sala-02-confirmar').textContent = 'Confirmar interpretación'
-    paso.querySelector('.sala-02-continuar').hidden = true
+    consejo.querySelector('.sala-02-continuar').hidden = true
     paso.querySelector('.sala-02-paso-titulo').focus({ preventScroll: true })
   }
 
@@ -124,6 +127,10 @@ export function iniciarSala02(contenedor, alReclamar = () => false) {
     consejo.querySelector('.sala-02-consejo-intro').hidden = true
     consejo.querySelector('.sala-02-consejo-paso').hidden = true
     consejo.querySelector('.sala-02-consejo-final').hidden = false
+    consejo.querySelector('.sala-02-consejo-pie').hidden = true
+    consejo.querySelector('.sala-02-continuar').hidden = true
+    consejo.querySelector('.sala-02-ultima-explicacion').textContent =
+      situacionesConsejo.at(-1).explicacion
     const reclamar = consejo.querySelector('.sala-02-reclamar')
     const album = consejo.querySelector('.sala-02-album-final')
     const error = consejo.querySelector('.sala-02-reclamar-error')
@@ -177,11 +184,6 @@ export function iniciarSala02(contenedor, alReclamar = () => false) {
   })
   consejo.querySelector('.sala-02-salir-consejo').addEventListener('click', () => salirConsejo())
   consejo.querySelector('.sala-02-comenzar').addEventListener('click', mostrarSituacion)
-  consejo.querySelector('.sala-02-reiniciar').addEventListener('click', () => {
-    resueltas = 0
-    escribirSesion(CLAVE_CONSEJO, '0')
-    mostrarIntroduccion()
-  })
   consejo.querySelector('.sala-02-reclamar').addEventListener('click', () => {
     // La ruta de recompensa no concede cartas: aquí se exige también el estado
     // de la visita y del reto antes de delegar el guardado permanente.
@@ -215,11 +217,14 @@ export function iniciarSala02(contenedor, alReclamar = () => false) {
     if (correcta) {
       resueltas++
       escribirSesion(CLAVE_CONSEJO, String(resueltas))
+      if (resueltas === situacionesConsejo.length) {
+        // El último acierto muestra el cierre directamente; no requiere otro botón.
+        mostrarFinal()
+        return
+      }
       paso.querySelector('.sala-02-opciones').disabled = true
       paso.querySelector('.sala-02-confirmar').hidden = true
-      paso.querySelector('.sala-02-continuar').hidden = false
-      paso.querySelector('.sala-02-continuar').textContent = resueltas === situacionesConsejo.length
-        ? 'Ver el cierre' : 'Siguiente situación'
+      consejo.querySelector('.sala-02-continuar').hidden = false
     } else {
       paso.querySelector('.sala-02-confirmar').textContent = 'Reintentar'
     }
@@ -230,8 +235,7 @@ export function iniciarSala02(contenedor, alReclamar = () => false) {
     paso.querySelector('.sala-02-confirmar').textContent = 'Confirmar interpretación'
   })
   consejo.querySelector('.sala-02-continuar').addEventListener('click', () => {
-    if (resueltas === situacionesConsejo.length) mostrarFinal()
-    else mostrarSituacion()
+    if (resueltas < situacionesConsejo.length) mostrarSituacion()
   })
   consejo.addEventListener('keydown', (evento) => {
     if (evento.key === 'Escape' && !introduccion.open) {
@@ -324,22 +328,22 @@ export function crearSala02() {
                     <p class="sala-02-resultado"></p>
                     <p class="sala-02-explicacion"></p>
                   </div>
-                  <button type="button" class="sala-02-continuar" hidden>Siguiente situación</button>
                 </div>
                 <div class="sala-02-consejo-final" hidden>
                   <h3 class="sala-02-final-titulo" tabindex="-1">HAS COMPRENDIDO LAS PROMESAS DE GRANADA</h3>
                   <p>Las Capitulaciones pusieron fin a una guerra, pero no a las dificultades de quienes vivieron sus consecuencias.</p>
+                  <p class="sala-02-ultima-explicacion"></p>
                   <p>Has superado el consejo histórico.</p>
                   <div class="sala-02-final-acciones">
                     <button type="button" class="sala-02-reclamar">Reclamar mi legado</button>
                     <a class="sala-02-album-final" href="#/album?carta=boabdil" hidden>Ver en mi álbum</a>
                     <a href="#/salas">Volver a las salas</a>
-                    <button type="button" class="sala-02-reiniciar">Reiniciar el consejo</button>
                   </div>
                   <p class="sala-02-reclamar-error" role="alert" tabindex="-1" hidden>No se pudo guardar la carta. Comprueba el almacenamiento e inténtalo de nuevo.</p>
                 </div>
               </div>
               <div class="sala-02-consejo-pie">
+                <button type="button" class="sala-02-continuar" hidden>Siguiente situación</button>
                 <button type="button" class="sala-02-consultar" aria-haspopup="dialog" aria-controls="sala-02-introduccion">Consultar las Capitulaciones</button>
                 <button type="button" class="sala-02-salir-consejo">Salir del consejo</button>
               </div>

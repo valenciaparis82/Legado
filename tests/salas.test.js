@@ -17,13 +17,19 @@ function almacenamiento() {
 }
 
 test('las dos salas iniciales están descubiertas, son visitables y tienen recompensas distintas', () => {
-  assert.deepEqual(salas.map(({ id, estadoInicial }) => [id, estadoInicial]), [
+  assert.deepEqual(salas.slice(0, 2).map(({ id, estadoInicial }) => [id, estadoInicial]), [
     ['sala-01', 'descubierta'],
     ['sala-02', 'descubierta'],
   ])
   assert.equal(salas[0].recompensaAlCompletar, 'isabel-i')
   assert.equal(salas[1].recompensaAlCompletar, 'boabdil')
   assert.equal(salas[1].ruta, '#/prologo/sala-02')
+  assert.deepEqual(salas.slice(2).map(({ numero, titulo, subtitulo, disponible, ruta, recompensaAlCompletar }) =>
+    [numero, titulo, subtitulo, disponible, ruta, recompensaAlCompletar]), [
+    ['SALA 03', 'Colón', '1492', false, undefined, undefined],
+    ['SALA 04', 'Cervantes', '1605', false, undefined, undefined],
+    ['SALA 05', 'Cartagena de Indias', '1741', false, undefined, undefined],
+  ])
 })
 
 test('Sala 02 se completa solo por Boabdil sin escritura de progreso paralelo', () => {

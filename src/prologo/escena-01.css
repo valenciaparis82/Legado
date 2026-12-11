@@ -129,6 +129,21 @@
   padding-top: 1rem;
   border-top: 1px solid var(--sala-linea);
 }
+.sala-exploracion summary,
+.sala-narracion summary {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--sala-linea);
+  color: var(--sala-pergamino);
+  background: #102735;
+  cursor: pointer;
+}
+.sala-exploracion[open] > section,
+.sala-narracion[open] > section { padding-top: 1rem; }
+.sala-exploracion summary:focus-visible,
+.sala-narracion summary:focus-visible {
+  outline: 3px solid var(--sala-pergamino);
+  outline-offset: 4px;
+}
 .sala-exploracion-contenido {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
@@ -184,12 +199,6 @@
   line-height: 1.7;
 }
 .sala-texto p { margin: 0 0 0.9rem; break-inside: avoid; }
-.sala-nota {
-  max-width: 75ch;
-  margin-top: 1rem;
-  color: #f2dcae;
-  font-size: 0.95rem;
-}
 .sala-subtitulos {
   display: grid;
   place-items: center;
@@ -252,17 +261,6 @@
 .sala-barra span { min-width: 2.7rem; font-variant-numeric: tabular-nums; }
 .sala-progreso { flex: 1; min-width: 4rem; accent-color: var(--sala-oro); cursor: pointer; }
 .sala-progreso:disabled { cursor: not-allowed; }
-.sala-controles {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--sala-linea);
-}
-.sala-audiodescripcion { flex: 1 1 20rem; margin: 0; font-size: 0.85rem; color: #e9d7b8; }
-.sala-navegacion { display: flex; flex-wrap: wrap; gap: 0.7rem 1.5rem; font-size: 0.9rem; }
 .sala-aviso-cierre {
   position: fixed;
   z-index: 12;

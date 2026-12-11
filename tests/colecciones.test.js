@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 import { readFileSync } from 'node:fs'
-import { colecciones, buscarColeccion, vistaPreviaBlas } from '../src/colecciones/catalogo.js'
+import { colecciones, buscarColeccion } from '../src/colecciones/catalogo.js'
 import { rarezas } from '../src/coleccion/rarezas.js'
 
 test('cuatro colecciones temáticas con IDs de cartas compartidos, sin salas narrativas', () => {
@@ -18,7 +18,6 @@ test('cuatro colecciones temáticas con IDs de cartas compartidos, sin salas nar
   assert.deepEqual(colecciones[3].cartas, ['quevedo'])
   assert.ok(colecciones.every(({ posiciones }) => posiciones === 8))
   assert.equal(buscarColeccion('desconocida'), undefined)
-  assert.equal(vistaPreviaBlas.titulo, 'Cartagena de Indias, 1741')
   assert.deepEqual(Object.keys(rarezas), ['MÍTICA', 'ÉPICA', 'LEGENDARIA'])
   const coleccionesCss = readFileSync(new URL('../src/colecciones/colecciones.css', import.meta.url), 'utf8')
   assert.match(coleccionesCss, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/)
@@ -35,21 +34,15 @@ test('cuatro colecciones temáticas con IDs de cartas compartidos, sin salas nar
   assert.doesNotMatch(css.match(/\.album-pieza-mitica\s*\{[^}]+\}/)?.[0] ?? '', /#102638/)
 })
 
-test('cuatro portadas enlazan solo a álbumes; Blas es un adelanto separado sin enlace', async () => {
+test('cuatro portadas enlazan solo a álbumes; Cartagena se anuncia solo como sala', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   try {
     const { crearColecciones } = await vite.ssrLoadModule('/src/colecciones/colecciones.js')
     const html = crearColecciones()
-    assert.match(html, /href="#\/colecciones" aria-current="page">Explorar/)
+    assert.match(html, /href="#\/colecciones" aria-current="page">Colecciones/)
     assert.match(html, /href="#\/salas">Salas/)
     assert.doesNotMatch(html.split('</header>')[1], /href="#\/salas"|href="#\/prologo\//)
-    const portadas = html.split('<aside class="colecciones-proximamente"')[0]
-    const futuro = html.split('<aside class="colecciones-proximamente"')[1]
-    assert.ok(futuro)
-    assert.doesNotMatch(portadas, /Blas de Lezo|Cartagena de Indias/)
-    assert.match(futuro, /<h2 id="colecciones-proximamente-titulo">Próximamente<\/h2>/)
-    assert.match(futuro, /Cartagena de Indias, 1741 · Blas de Lezo · Próximamente/)
-    assert.doesNotMatch(futuro, /<a\b|colecciones-area/)
+    assert.doesNotMatch(html, /Blas de Lezo|Cartagena de Indias|colecciones-proximamente/)
     assert.match(html, /Boabdil figura por el contexto de Granada, no como monarca/)
     assert.equal((html.match(/class="colecciones-area"/g) ?? []).length, 4)
     assert.equal((html.match(/class="colecciones-ilustracion"/g) ?? []).length, 4)

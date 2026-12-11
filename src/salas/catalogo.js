@@ -21,6 +21,27 @@ export const salas = [
     recompensaAlCompletar: 'boabdil',
     imagen: 'granada',
   },
+  {
+    id: 'sala-03',
+    numero: 'SALA 03',
+    titulo: 'Colón',
+    subtitulo: '1492',
+    disponible: false,
+  },
+  {
+    id: 'sala-04',
+    numero: 'SALA 04',
+    titulo: 'Cervantes',
+    subtitulo: '1605',
+    disponible: false,
+  },
+  {
+    id: 'sala-05',
+    numero: 'SALA 05',
+    titulo: 'Cartagena de Indias',
+    subtitulo: '1741',
+    disponible: false,
+  },
 ]
 
 export const buscarSala = (id) => salas.find((sala) => sala.id === id)

@@ -74,6 +74,24 @@ button:focus-visible { outline: 3px solid #f4ecda; outline-offset: 4px; }
   -webkit-backface-visibility: hidden;
 }
 .estuche-tapa-interior { transform: rotateY(180deg); }
+.estuche-abrir {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.estuche-abrir:focus-visible { outline: 3px solid #f4ecda; outline-offset: 4px; }
+.estuche-escena[data-estado='abierto'] .estuche-abrir,
+.estuche-escena[data-estado='cerrando'] .estuche-abrir {
+  visibility: hidden;
+  pointer-events: none;
+}
 
 .estuche-carta {
   position: absolute;
@@ -317,15 +335,6 @@ button:focus-visible { outline: 3px solid #f4ecda; outline-offset: 4px; }
 .recompensa-publica .prueba-cabecera { padding: clamp(1rem, 4vw, 3rem) 0; }
 .recompensa-publica .prueba h1 { max-width: 24ch; margin: 0.8rem auto; }
 .recompensa-controles { display: grid; justify-items: center; gap: 0.7rem; margin: 1rem auto; }
-.recompensa-controles button {
-  min-height: 2.75rem;
-  padding: 0.55rem 1.15rem;
-  border: 1px solid #b89150;
-  background: #102735;
-  color: #f4ecda;
-  cursor: pointer;
-}
-.recompensa-controles button:disabled { opacity: 0.5; cursor: not-allowed; }
 .recompensa-publica { animation: llegada-recompensa 500ms ease-out both; }
 @keyframes llegada-recompensa {
   from { opacity: 0; }

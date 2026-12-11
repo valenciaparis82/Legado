@@ -242,3 +242,14 @@ test('el aviso contiene un único botón y deja un error de guardado visible', a
   assert.equal(elementos['.sala-aviso-cierre'].hidden, false)
   assert.equal(elementos['.sala-concluir-error'].hidden, false)
 })
+
+test('Sala 01 conserva el guion y la exploración bajo secciones plegables sin avisos de producción', () => {
+  const escena = readFileSync(new URL('../src/prologo/escena-01.js', import.meta.url), 'utf8')
+  assert.match(escena, /<details class="sala-exploracion">[\s\S]*?<summary>Explorar los territorios de 1479<\/summary>/)
+  assert.match(escena, /<details class="sala-narracion">[\s\S]*?<summary>Leer la transcripción completa<\/summary>/)
+  assert.match(escena, /<div class="sala-texto">\$\{contenido\}<\/div>/)
+  assert.match(escena, /territorios\.map/)
+  assert.match(escena, /no retrato documental|no es un retrato documental/)
+  assert.match(escena, /fronteras no verificadas/)
+  assert.doesNotMatch(escena, /procedencia visual por confirmar|Audiodescripción: pista pendiente|class="sala-nota"/)
+})

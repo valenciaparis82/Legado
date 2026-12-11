@@ -15,16 +15,16 @@ const etiquetasEstado = {
 
 function tarjetaSala(sala, estado) {
   const contenido = `
-    <span class="explorador-sala-imagen">
+    ${sala.imagen ? `<span class="explorador-sala-imagen">
       <img src="${imagenes[sala.imagen]}" alt="" />
-    </span>
+    </span>` : ''}
     <span class="explorador-sala-contenido">
       <span class="explorador-sala-numero">${sala.numero}</span>
-      <span class="explorador-sala-estado explorador-sala-estado--${estado}">${etiquetasEstado[estado]}</span>
+      ${sala.disponible === false ? '' : `<span class="explorador-sala-estado explorador-sala-estado--${estado}">${etiquetasEstado[estado]}</span>`}
       <span class="explorador-sala-titulo">${sala.titulo}</span>
       <span class="explorador-sala-subtitulo">${sala.subtitulo}</span>
       ${sala.disponible === false
-        ? '<span class="explorador-sala-aviso">Experiencia narrativa en preparación</span>'
+        ? '<span class="explorador-sala-aviso">Próximamente</span>'
         : '<span class="explorador-sala-accion">Entrar en la sala <span aria-hidden="true">→</span></span>'}
     </span>
   `
@@ -39,6 +39,7 @@ function tarjetaSala(sala, estado) {
 export function crearExplorador(almacen = window.localStorage) {
   let errorDeProgreso = false
   const tarjetas = salas.map((sala) => {
+    if (sala.disponible === false) return tarjetaSala(sala)
     try {
       return tarjetaSala(sala, estadoDeSala(sala, almacen))
     } catch {
@@ -61,7 +62,7 @@ export function crearExplorador(almacen = window.localStorage) {
           <span class="explorador-ornamento" aria-hidden="true">✦</span>
           <p class="explorador-introduccion">Recorre los episodios, personajes y decisiones que dejaron su huella en nuestra historia.</p>
         </section>
-        <section class="explorador-lista" aria-label="Salas disponibles">
+        <section class="explorador-lista" aria-label="Salas de la historia">
           ${errorDeProgreso
             ? '<p class="explorador-error" role="alert">No se pudo leer el progreso de este navegador. Las salas siguen disponibles, pero su estado puede no estar actualizado.</p>'
             : ''}

@@ -39,7 +39,7 @@ export function crearSala01() {
           <div class="sala-galeria" data-momento="equilibrio">
             <figure class="sala-retrato">
               <img src="${retrato}" alt="Recreación artística de Isabel I de Castilla y Fernando II de Aragón; no es un retrato documental." />
-              <figcaption>Isabel y Fernando · recreación artística; procedencia visual por confirmar.</figcaption>
+              <figcaption>Isabel y Fernando · recreación artística, no retrato documental.</figcaption>
             </figure>
             <figure class="sala-cartografia">
               <img src="${mapa}" alt="Ilustración orientativa de la península ibérica con áreas coloreadas. Los límites representados no están verificados cartográficamente; consulta la leyenda para obtener información histórica." />
@@ -70,44 +70,38 @@ export function crearSala01() {
           </section>
         </section>
 
-        <section class="sala-exploracion" aria-labelledby="titulo-mapa">
-          <div class="sala-seccion-encabezado">
-            <p class="sala-numero">01 / EL TERRITORIO</p>
-            <h2 id="titulo-mapa">Una península, distintos reinos</h2>
-          </div>
-          <div class="sala-exploracion-contenido">
-            <div class="sala-leyenda">
-              <h3>Explora los territorios</h3>
-              <ul aria-label="Territorios de la península ibérica en 1479">${opciones}</ul>
+        <details class="sala-exploracion">
+          <summary>Explorar los territorios de 1479</summary>
+          <section aria-labelledby="titulo-mapa">
+            <div class="sala-seccion-encabezado">
+              <h2 id="titulo-mapa">Una península, distintos reinos</h2>
             </div>
-            <section class="sala-ficha" aria-live="polite" aria-atomic="true" aria-labelledby="ficha-nombre">
-              <p class="sala-ficha-etiqueta">CONTEXTO HISTÓRICO · 1479</p>
-              <h3 id="ficha-nombre"></h3>
-              <p class="sala-ficha-situacion"></p>
-              <p class="sala-ficha-explicacion"></p>
-              <p class="sala-ficha-relacion"></p>
-              <a class="sala-ficha-fuente" href="#" target="_blank" rel="noopener noreferrer">Consultar fuente histórica (abre una nueva pestaña)</a>
-            </section>
-          </div>
-        </section>
+            <div class="sala-exploracion-contenido">
+              <div class="sala-leyenda">
+                <h3>Selecciona un territorio</h3>
+                <ul aria-label="Territorios de la península ibérica en 1479">${opciones}</ul>
+              </div>
+              <section class="sala-ficha" aria-live="polite" aria-atomic="true" aria-labelledby="ficha-nombre">
+                <p class="sala-ficha-etiqueta">CONTEXTO HISTÓRICO · 1479</p>
+                <h3 id="ficha-nombre"></h3>
+                <p class="sala-ficha-situacion"></p>
+                <p class="sala-ficha-explicacion"></p>
+                <p class="sala-ficha-relacion"></p>
+                <a class="sala-ficha-fuente" href="#" target="_blank" rel="noopener noreferrer">Consultar fuente histórica (abre una nueva pestaña)</a>
+              </section>
+            </div>
+          </section>
+        </details>
 
-        <section class="sala-narracion" aria-labelledby="titulo-narracion">
-          <div class="sala-seccion-encabezado">
-            <p class="sala-numero">02 / LA HISTORIA</p>
-            <h2 id="titulo-narracion">La unión de dos coronas</h2>
-          </div>
-          <div class="sala-texto">${contenido}</div>
-          <aside class="sala-nota">
-            La unión fue dinástica: Castilla y Aragón conservaron sus instituciones.
-            Portugal, Navarra y Granada no formaban parte de esa unión en 1479.
-          </aside>
-        </section>
-        <section class="sala-controles" aria-label="Controles y navegación de la sala">
-          <p class="sala-audiodescripcion">Audiodescripción: pista pendiente de incorporar. Transcripción completa disponible arriba.</p>
-          <div class="sala-navegacion">
-            <a href="#/">Volver a la portada</a>
-          </div>
-        </section>
+        <details class="sala-narracion">
+          <summary>Leer la transcripción completa</summary>
+          <section aria-labelledby="titulo-narracion">
+            <div class="sala-seccion-encabezado">
+              <h2 id="titulo-narracion">La unión de dos coronas</h2>
+            </div>
+            <div class="sala-texto">${contenido}</div>
+          </section>
+        </details>
       </main>
       <aside class="sala-aviso-cierre" aria-label="Cierre del prólogo" hidden>
         <svg class="sala-aviso-ornamento" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">

@@ -4,23 +4,29 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { salas } from '../src/salas/catalogo.js'
 
-test('el explorador muestra las dos salas desde el principio sin regreso circular', async () => {
+test('dos salas disponibles y tres anuncios sin enlaces ni imágenes ficticias', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   try {
     const { crearExplorador } = await vite.ssrLoadModule('/src/salas/explorador.js')
     const datos = new Map()
     const almacen = { getItem: (clave) => datos.get(clave) ?? null }
     const explorador = crearExplorador(almacen)
-    assert.equal((explorador.match(/class="explorador-sala"/g) ?? []).length, salas.length)
+    assert.equal((explorador.match(/class="explorador-sala"/g) ?? []).length, 2)
+    assert.equal((explorador.match(/class="explorador-sala explorador-sala--preparacion"/g) ?? []).length, 3)
     assert.match(explorador, /<h1 id="titulo-explorador" tabindex="-1">Las salas de la historia<\/h1>/)
     assert.doesNotMatch(explorador, /Volver a recorridos|href="#\/recorridos(?:\/monarquia-hispanica)?"/)
     assert.match(explorador, /href="#\/salas" aria-current="page">Salas/)
     assert.equal((explorador.match(/aria-current="page"/g) ?? []).length, 1)
-    for (const sala of salas) {
+    for (const sala of salas.slice(0, 2)) {
       assert.ok(explorador.includes(`href="${sala.ruta}"`))
       assert.ok(explorador.includes(`class="explorador-sala-titulo">${sala.titulo}`))
     }
     assert.equal((explorador.match(/<img src="[^"]+" alt="" \/>/g) ?? []).length, 2)
+    assert.equal((explorador.match(/>Próximamente<\/span>/g) ?? []).length, 3)
+    for (const [titulo, anio] of [['Colón', '1492'], ['Cervantes', '1605'], ['Cartagena de Indias', '1741']]) {
+      assert.match(explorador, new RegExp(`class="explorador-sala-titulo">${titulo}</span>[\\s\\S]*?class="explorador-sala-subtitulo">${anio}`))
+    }
+    assert.doesNotMatch(explorador, /href="#\/prologo\/sala-0[345]"|src="undefined"|href="undefined"/)
     assert.equal((explorador.match(/>Descubierta<\/span>/g) ?? []).length, 2)
     assert.equal((explorador.match(/>Completada<\/span>/g) ?? []).length, 0)
     datos.set('legado:coleccion:v1', '["isabel-i"]')
@@ -56,7 +62,7 @@ test('una única plantilla accesible contiene las cuatro pestañas y solo una ac
       assert.deepEqual([...html.matchAll(/<li><a href="([^"]+)"[^>]*>([^<]+)<\/a><\/li>/g)]
         .map(([, ruta, texto]) => [ruta, texto]), [
         ['#/', 'Inicio'], ['#/salas', 'Salas'],
-        ['#/colecciones', 'Explorar'], ['#/album', 'Mi álbum'],
+        ['#/colecciones', 'Colecciones'], ['#/album', 'Mi álbum'],
       ])
       assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1)
     }

@@ -37,6 +37,7 @@ export function crearEstuche(id, modoPrueba = false) {
           <div class="estuche-tapa-cara estuche-tapa-exterior"><img src="${tapaExterior}" alt="" /></div>
           <div class="estuche-tapa-cara estuche-tapa-interior"><img src="${tapaInterior}" alt="" /></div>
         </div>
+        <button class="estuche-abrir" type="button" aria-label="Abrir estuche tocando la tapa"></button>
       </div>
     </section>
     <div class="presentacion-carta" hidden>
@@ -59,11 +60,10 @@ export function crearEstuche(id, modoPrueba = false) {
     </div>
     ${modoPrueba ? `<section class="prueba-controles" aria-label="Controles técnicos de esta prueba">
       <p class="prueba-aviso">Controles técnicos · solo modo de pruebas</p>
-      <button class="abrir-estuche" type="button">Abrir estuche</button>
       <button class="cerrar-estuche" type="button" disabled>Cerrar estuche</button>
       <button class="reiniciar-estuche" type="button">Reiniciar</button>
       <p class="prueba-estado" role="status" aria-live="polite">Estuche cerrado.</p>
-    </section>` : `<div class="recompensa-controles"><button class="abrir-estuche" type="button">Abrir estuche</button>
+    </section>` : `<div class="recompensa-controles">
       <p class="prueba-estado" role="status" aria-live="polite">Estuche cerrado.</p></div>`}
   `
 }
@@ -81,7 +81,7 @@ export function iniciarEstuche(raiz, { id, modoPrueba = false, alAlbum }) {
   const informacion = raiz.querySelector('.presentacion-informacion')
   const accion = raiz.querySelector('.accion-recompensa')
   const mensaje = raiz.querySelector('.recompensa-mensaje')
-  const abrir = raiz.querySelector('.abrir-estuche')
+  const abrir = raiz.querySelector('.estuche-abrir')
   const cerrar = raiz.querySelector('.cerrar-estuche')
   const reiniciar = raiz.querySelector('.reiniciar-estuche')
   const estadoTexto = raiz.querySelector('.prueba-estado')
@@ -94,6 +94,7 @@ export function iniciarEstuche(raiz, { id, modoPrueba = false, alAlbum }) {
   let animacionCarta = null
   let guardada = !modoPrueba
   let secuencia
+  let estadoAnterior = null
 
   if (modoPrueba) {
     try { guardada = obtenerDesbloqueadas().includes(id) } catch {
@@ -123,7 +124,7 @@ export function iniciarEstuche(raiz, { id, modoPrueba = false, alAlbum }) {
     carta.setAttribute('aria-label', faseCarta === 'guardada'
       ? `Presentar la carta de ${buscarCarta(id).nombre}`
       : `Girar la carta de ${buscarCarta(id).nombre} para ver el ${invertida ? 'anverso' : 'reverso'}`)
-    abrir.disabled = estado !== 'cerrado'
+    abrir.setAttribute('aria-disabled', String(estado !== 'cerrado'))
     if (cerrar) cerrar.disabled = estado !== 'abierto' || faseCarta !== 'guardada'
     if (reiniciar) reiniciar.disabled = recompensaPendiente(guardada, faseCarta)
     accion.disabled = faseCarta !== 'ampliada'
@@ -142,6 +143,10 @@ export function iniciarEstuche(raiz, { id, modoPrueba = false, alAlbum }) {
       if (movimientoReducido.matches) queueMicrotask(() => secuencia.completarGiro())
       else respaldo = setTimeout(() => secuencia.completarGiro(), 1750)
     }
+    // El control de la tapa desaparece al abrirse: entregamos el foco a la carta.
+    if (estado === 'abierto' && estadoAnterior === 'abriendo') carta.focus({ preventScroll: true })
+    if (estado === 'cerrado' && estadoAnterior === 'cerrando') abrir.focus({ preventScroll: true })
+    estadoAnterior = estado
   }
   secuencia = crearSecuencia(mostrarEstado)
   abrir.addEventListener('click', () => { secuencia.abrir(movimientoReducido.matches) })

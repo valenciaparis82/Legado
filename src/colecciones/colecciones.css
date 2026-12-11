@@ -44,19 +44,6 @@
 .colecciones-area h2 span { color: #e5c78d; font-size: 0.8em; }
 .colecciones-area p { color: #e1d2b7; }
 .colecciones-descripcion { margin: 0.4rem 0; line-height: 1.3; }
-.colecciones-proximamente {
-  margin-top: 2.5rem;
-  padding: 1rem clamp(1rem, 2.5vw, 2rem);
-  border-top: 1px solid #927a56;
-  color: #e1d2b7;
-}
-.colecciones-proximamente h2 {
-  margin: 0 0 0.4rem;
-  color: #e5c78d;
-  font-size: 1.15rem;
-  font-weight: normal;
-}
-.colecciones-proximamente p { margin: 0; }
 /* La altura de la imagen no se suma al lienzo original completo: los rostros
    permanecen arriba, mientras la zona inferior se adapta a la portada breve. */
 .colecciones-ilustracion {
