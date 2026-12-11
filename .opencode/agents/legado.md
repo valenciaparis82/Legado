@@ -6,6 +6,9 @@ permissions:
   - action: external_directory
     resource: "*"
     effect: deny
+  - action: external_directory
+    resource: "/home/usuariomiguel/proyectos/legado-ia/*"
+    effect: ask
   - action: read
     resource: "*"
     effect: allow
@@ -95,6 +98,9 @@ permissions:
     effect: deny
   - action: edit
     resource: "**/*.pem"
+    effect: deny
+  - action: edit
+    resource: "/home/usuariomiguel/proyectos/legado-ia/*"
     effect: deny
   - action: shell
     resource: "*"
