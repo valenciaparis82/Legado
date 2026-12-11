@@ -5,7 +5,7 @@ export const colecciones = [
     id: 'monarquia-hispanica',
     titulo: 'La Monarquía Hispánica',
     descripcion: 'Personajes y protagonistas de la historia de la Monarquía Hispánica. Boabdil figura por el contexto de Granada, no como monarca de esta.',
-    cartas: ['isabel-i', 'boabdil'],
+    cartas: ['isabel-i', 'boabdil', 'colon'],
     posiciones: 8,
   },
   {

@@ -104,6 +104,19 @@ function reclamarBoabdil() {
   return true
 }
 
+function llegadaGuanahaniGuardada() {
+  try {
+    const datos = JSON.parse(window.sessionStorage.getItem('legado:sala-03:canarias'))
+    return datos?.partida === true && datos?.decisionAtlantico === true
+      && datos?.guanahani === 'llegada' && datos?.progresoGuanahani === 1
+  } catch { return false }
+}
+
+function abrirRecompensaColon() {
+  ceremoniaEnCurso = 'colon'
+  window.location.hash = '#/recompensa/colon'
+}
+
 function mostrarVista() {
   const esSala = window.location.hash === '#/prologo/sala-01'
   const esSala02 = window.location.hash === '#/prologo/sala-02'
@@ -120,9 +133,18 @@ function mostrarVista() {
     return
   }
   const rutaAlbum = window.location.hash.match(/^#\/album(?:\?(.*))?$/)
-  const idRecompensa = ['isabel-i', 'boabdil']
+  const idRecompensa = ['isabel-i', 'boabdil', 'colon']
     .find((id) => window.location.hash === `#/recompensa/${id}`)
   const rutaRecompensa = Boolean(idRecompensa)
+  if (idRecompensa === 'colon' && ceremoniaEnCurso !== 'colon') {
+    let obtenida = false
+    try { obtenida = obtenerDesbloqueadas().includes('colon') } catch { /* La llegada sigue disponible. */ }
+    if (!obtenida && !llegadaGuanahaniGuardada()) {
+      window.location.hash = '#/prologo/sala-03'
+      return
+    }
+    ceremoniaEnCurso = 'colon'
+  }
   if (rutaRecompensa && ceremoniaEnCurso !== idRecompensa) {
     let destino = '#/album'
     if (idRecompensa === 'isabel-i') destino = '#/album?carta=isabel-i'
@@ -153,7 +175,7 @@ function mostrarVista() {
     : rutaColecciones ? 'Colecciones temáticas — LEGADO'
     : coleccion ? `${coleccion.titulo} · Álbum — LEGADO`
     : rutaAlbum ? 'Mi álbum — LEGADO'
-       : rutaRecompensa ? `${idRecompensa === 'isabel-i' ? 'Primer legado · Isabel I' : 'Legado épico · Boabdil'} — LEGADO` : 'LEGADO'
+    : rutaRecompensa ? `${idRecompensa === 'isabel-i' ? 'Primer legado · Isabel I' : idRecompensa === 'colon' ? 'Legado épico · Cristóbal Colón' : 'Legado épico · Boabdil'} — LEGADO` : 'LEGADO'
   document.body.classList.toggle('en-prologo', esSala)
   document.body.classList.toggle('en-sala-02', esSala02)
   document.body.classList.toggle('en-sala-03', esSala03)
@@ -162,8 +184,8 @@ function mostrarVista() {
     : rutaRecompensa ? `<div class="recompensa-publica"><main class="prueba">
       <header class="prueba-cabecera">
         <p class="prueba-marca">LEGADO</p>
-        <h1 tabindex="-1">${idRecompensa === 'isabel-i' ? 'HAS DESCUBIERTO TU PRIMER LEGADO' : 'HAS DESCUBIERTO UN NUEVO LEGADO'}</h1>
-        <p>${idRecompensa === 'isabel-i' ? 'Isabel I de Castilla' : 'Boabdil · Muhammad XII'}</p>
+        <h1 tabindex="-1">${idRecompensa === 'isabel-i' ? 'HAS DESCUBIERTO TU PRIMER LEGADO' : idRecompensa === 'colon' ? 'UN LEGADO TE ESPERA' : 'HAS DESCUBIERTO UN NUEVO LEGADO'}</h1>
+        <p>${idRecompensa === 'isabel-i' ? 'Isabel I de Castilla' : idRecompensa === 'colon' ? 'Cristóbal Colón · Carta ilustrada con IA, recreación artística' : 'Boabdil · Muhammad XII'}</p>
       </header>
       ${crearEstuche(idRecompensa)}
     </main></div>` : portada
@@ -171,10 +193,10 @@ function mostrarVista() {
   // Sala 02 devuelve el controlador del reproductor, no una función de limpieza.
   // El audio se pausa arriba y sus escuchas quedan en el DOM que se desmonta.
   if (esSala02) iniciarSala02(app, reclamarBoabdil)
-  if (esSala03) limpiarSala = iniciarSala03(app)
+  if (esSala03) limpiarSala = iniciarSala03(app, abrirRecompensaColon)
   if (rutaAlbum || coleccion) limpiarAlbum = iniciarAlbum(app)
   if (rutaRecompensa) limpiarEstuche = iniciarEstuche(app, {
-    id: idRecompensa, alAlbum: (id) => {
+    id: idRecompensa, guardarAlDescubrir: idRecompensa === 'colon', alAlbum: (id) => {
       ceremoniaEnCurso = false
       window.location.hash = `#/album?carta=${encodeURIComponent(id)}`
     },

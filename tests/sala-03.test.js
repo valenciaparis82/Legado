@@ -722,7 +722,7 @@ test('el zoom mantiene el punto bajo el cursor y nunca excede sus límites', () 
   assert.ok(ampliada.x <= 0 && ampliada.x >= ancho - ANCHO_MAPA * ampliada.escala)
 })
 
-test('la sala ofrece ruta de regreso, información retrospectiva y controles sin recompensas', async () => {
+test('la sala ofrece regreso, llegada audiovisual y recompensa sin alterar el mapa', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   try {
     const { crearSala03 } = await vite.ssrLoadModule('/src/sala-03/sala-03.js')
@@ -753,7 +753,10 @@ test('la sala ofrece ruta de regreso, información retrospectiva y controles sin
     assert.equal((html.match(/class="sala-03-rastro-trazo"/g) ?? []).length, 3)
     assert.match(html, /class="sala-03-adentrarse" hidden>Adentrarse en el Atlántico/)
     assert.match(html, /class="sala-03-rumbo-guanahani" hidden>Poner rumbo a Guanahaní/)
-    assert.match(html, /sala-03-respuesta-estado" role="status"[^>]*><\/p>\s*<button type="button" class="sala-03-continuar" hidden>Continuar la expedición/)
+    assert.match(html, /sala-03-respuesta-estado" role="status"[^>]*><\/p>\s*<button type="button" class="sala-03-continuar" hidden>Continuar travesía/)
+    assert.match(html, /Pon a prueba lo aprendido/)
+    assert.doesNotMatch(html, /class="sala-03-cine-procedencia"/)
+    assert.match(html, /sala-03-guanahani-reproducir" hidden>Ver la llegada a Guanahaní/)
     assert.match(html, /sala-03-atlantico-contenido" hidden>[\s\S]*Guanahaní por sus habitantes/)
     assert.match(html, /<legend>Decisión del navegante<\/legend>/)
     assert.match(html, /data-decision="a"[^>]*>A\. Aprovechar los vientos alisios/)
@@ -768,6 +771,9 @@ test('la sala ofrece ruta de regreso, información retrospectiva y controles sin
     assert.match(html, /class="sala-03-alejar"/)
     assert.match(html, /class="sala-03-restablecer"/)
     assert.match(html, /href="#\/salas">Volver al explorador de salas/)
+    assert.match(html, /class="sala-03-reiniciar"[^>]*>.*Reiniciar travesía/)
+    assert.match(html, /class="sala-03-pantalla-completa"[^>]*aria-pressed="false"/)
+    assert.match(html, /class="sala-03-informacion"[^>]*hidden/)
   } finally { await vite.close() }
   const css = readFileSync(new URL('../src/sala-03/sala-03.css', import.meta.url), 'utf8')
   assert.match(css, /\(orientation: portrait\) and \(hover: none\) and \(pointer: coarse\) and \(max-width: 760px\)/)
@@ -778,11 +784,19 @@ test('la sala ofrece ruta de regreso, información retrospectiva y controles sin
   assert.match(css, /\.sala-03-rastro \{[^}]*pointer-events: none/)
   assert.match(css, /\.sala-03-plano \.sala-03-barco \{[^}]*pointer-events: none/)
   assert.match(css, /\.sala-03-ficha \{[^}]*max-height: calc\(100% - 1rem\);[^}]*overflow: auto/)
+  assert.match(css, /\.sala-03-ficha\.sala-03-ficha--aprendizaje \{[^}]*left: 50%;[^}]*max-height: calc\(100% - 1rem\)/)
+  assert.match(css, /\.sala-03-marco--aprendizaje::before \{[^}]*background: #020b15a8/)
   assert.match(css, /\.sala-03-ficha :is\([^)]*\.sala-03-continuar[^)]*\) \{[^}]*width: 100%/)
   assert.match(css, /@media \(max-height: 480px\) and \(orientation: landscape\) \{[^}]*\.sala-03-ficha \{[^}]*width:/)
+  assert.match(css, /@media \(orientation: landscape\) and \(max-height: 480px\) and \(hover: none\) and \(pointer: coarse\)/)
+  assert.match(css, /\.sala-03-principal \{ display: grid; grid-template-rows: minmax\(0, 1fr\); padding: 0/)
+  assert.match(css, /\.sala-03-experiencia \{ position: relative; grid-template-rows: minmax\(0, 1fr\)/)
+  assert.match(css, /\.sala-03-pie \{[^}]*position: absolute;[^}]*pointer-events: none/)
+  assert.match(css, /\.en-sala-03 #app:fullscreen \{[^}]*height: 100%/)
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')
   assert.match(main, /window\.location\.hash === '#\/prologo\/sala-03'/)
-  assert.match(main, /limpiarSala = iniciarSala03\(app\)/)
+  assert.match(main, /limpiarSala = iniciarSala03\(app, abrirRecompensaColon\)/)
+  assert.match(main, /guardarAlDescubrir: idRecompensa === 'colon'/)
 })
 
 test('arrastre, rueda, pinza, botones y cambio de tamaño actualizan el mapa y se limpian al salir', async () => {
@@ -812,6 +826,7 @@ test('arrastre, rueda, pinza, botones y cambio de tamaño actualizan el mapa y s
         style: { setProperty(clave, valor) { this[clave] = valor } },
         classList: { add() {}, remove() {} },
         setAttribute(clave, valor) { this[clave] = valor },
+        removeAttribute(clave) { delete this[clave] },
         focus() { this.enFoco = true },
         addEventListener(tipo, fn) { eventos.set(tipo, fn) },
         removeEventListener(tipo) { eventos.delete(tipo) },
@@ -907,7 +922,26 @@ test('arrastre, rueda, pinza, botones y cambio de tamaño actualizan el mapa y s
       '.sala-03-atlantico-repetir': elemento(),
       '.sala-03-decision': { ...pregunta },
       '.sala-03-decision-estado': elemento(),
-      '.sala-03-continuar-guanahani': { ...elemento(), hidden: true },
+       '.sala-03-continuar-guanahani': { ...elemento(), hidden: true },
+       '.sala-03-marco': elemento(), '.sala-03-controles': elemento(),
+       '.sala-03-aprendizaje-titulo': { ...elemento(), hidden: true },
+        '.sala-03-reiniciar': elemento(),
+        '.sala-03-reinicio-error': { ...elemento(), hidden: true },
+        '.sala-03-pantalla-completa': elemento(),
+        '.sala-03-informacion-boton': elemento(),
+        '.sala-03-informacion': { ...elemento(), hidden: true },
+        '.sala-03-informacion-cerrar': elemento(),
+        '.sala-03-pantalla-estado': { ...elemento(), hidden: true },
+       '.sala-03-cine-guanahani': { ...elemento(), hidden: true },
+       '.sala-03-cine-guanahani video': { ...video },
+       '.sala-03-guanahani-reproducir': elemento(),
+       '.sala-03-guanahani-saltar': elemento(),
+       '.sala-03-guanahani-aviso': elemento(),
+       '.sala-03-guanahani-contenido': { ...elemento(), hidden: true },
+       '.sala-03-guanahani-repetir': elemento(),
+       '.sala-03-guanahani-recompensa': elemento(),
+       '.sala-03-guanahani-album': elemento(),
+       '.sala-03-guanahani-estado': elemento(),
     }
     const limpiar = iniciarSala03({ querySelector: (selector) => nodos[selector] })
     rumbo.emitir('click')
@@ -1073,9 +1107,12 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
     cancelar: globalThis.cancelAnimationFrame,
     almacen: globalThis.sessionStorage,
     medios: globalThis.matchMedia,
+    ventana: globalThis.window,
+    documento: globalThis.document,
   }
   const datos = new Map()
   let escrituras = 0
+  let reinicios = 0
   const pendientes = new Map()
   let siguienteId = 0
   globalThis.sessionStorage = {
@@ -1087,6 +1124,14 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
   }
   globalThis.cancelAnimationFrame = (id) => pendientes.delete(id)
   globalThis.ResizeObserver = class { constructor(fn) { this.fn = fn } observe() { this.fn() } disconnect() {} }
+  const eventosDocumento = new Map()
+  globalThis.document = {
+    fullscreenElement: null,
+    addEventListener(tipo, fn) { eventosDocumento.set(tipo, fn) },
+    removeEventListener(tipo) { eventosDocumento.delete(tipo) },
+    emitir(tipo) { eventosDocumento.get(tipo)?.() },
+    exitFullscreen() { this.fullscreenElement = null; this.emitir('fullscreenchange'); return Promise.resolve() },
+  }
   try {
     const { iniciarSala03 } = await vite.ssrLoadModule('/src/sala-03/sala-03.js')
     function elemento() {
@@ -1103,10 +1148,15 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
         focus() { this.enFoco = true },
       }
     }
-    function entrar({ bloquearAtlantico = false } = {}) {
+    let aperturas = 0
+    function entrar({ bloquearAtlantico = false, bloquearGuanahani = false } = {}) {
       const nodos = {}
       for (const selector of [
-        '.sala-03-visor', '.sala-03-plano', '.sala-03-capa', '.sala-03-flota',
+         '.sala-03-visor', '.sala-03-plano', '.sala-03-capa', '.sala-03-flota',
+         '.sala-03-marco', '.sala-03-controles', '.sala-03-aprendizaje-titulo',
+          '.sala-03-reiniciar', '.sala-03-reinicio-error',
+          '.sala-03-pantalla-completa', '.sala-03-informacion-boton',
+          '.sala-03-informacion', '.sala-03-informacion-cerrar', '.sala-03-pantalla-estado',
         '.sala-03-acercar', '.sala-03-alejar', '.sala-03-restablecer',
         '.sala-03-marcador', '.sala-03-ficha', '.sala-03-ficha-cerrar',
         '.sala-03-ficha-estado', '.sala-03-ficha-numero', '.sala-03-expedicion',
@@ -1124,12 +1174,19 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
         '.sala-03-cine-atlantico', '.sala-03-cine-atlantico video',
         '.sala-03-atlantico-reproducir', '.sala-03-atlantico-saltar', '.sala-03-atlantico-aviso',
         '.sala-03-atlantico-contenido', '.sala-03-atlantico-repetir',
-        '.sala-03-decision', '.sala-03-decision-estado', '.sala-03-continuar-guanahani',
+         '.sala-03-decision', '.sala-03-decision-estado', '.sala-03-continuar-guanahani',
+         '.sala-03-cine-guanahani', '.sala-03-cine-guanahani video',
+         '.sala-03-guanahani-reproducir', '.sala-03-guanahani-saltar', '.sala-03-guanahani-aviso',
+         '.sala-03-guanahani-contenido', '.sala-03-guanahani-repetir',
+         '.sala-03-guanahani-recompensa', '.sala-03-guanahani-album', '.sala-03-guanahani-estado',
       ]) nodos[selector] = elemento()
       nodos['.sala-03-visor'].clientWidth = 850
       nodos['.sala-03-visor'].clientHeight = 450
       nodos['.sala-03-marcador'].dataset = { etapa: 'palos' }
       nodos['.sala-03-ficha'].hidden = true
+      nodos['.sala-03-reinicio-error'].hidden = true
+      nodos['.sala-03-informacion'].hidden = true
+      nodos['.sala-03-pantalla-estado'].hidden = true
       nodos['.sala-03-cine-reintentar'].hidden = true
       nodos['.sala-03-cine-canarias'].hidden = true
       nodos['.sala-03-cine-atlantico'].hidden = true
@@ -1170,7 +1227,7 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
         ? guanahani : selector.includes('atlantico') ? atlantico : canarias
       for (const selector of [
         '.sala-03-cine video', '.sala-03-cine audio',
-        '.sala-03-cine-canarias video', '.sala-03-cine-atlantico video',
+         '.sala-03-cine-canarias video', '.sala-03-cine-atlantico video', '.sala-03-cine-guanahani video',
       ]) {
         Object.assign(nodos[selector], {
           play() { return Promise.resolve() }, pause() {}, load() {},
@@ -1179,8 +1236,19 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
       if (bloquearAtlantico) {
         nodos['.sala-03-cine-atlantico video'].play = () => Promise.reject(new Error('autoplay bloqueado'))
       }
-      return { nodos, canarias, atlantico, guanahani, opciones, decisiones, barcos, marcadoresInsertados,
-        salir: iniciarSala03({ querySelector: (selector) => nodos[selector] }) }
+      if (bloquearGuanahani) {
+        nodos['.sala-03-cine-guanahani video'].play = () => Promise.reject(new Error('autoplay bloqueado'))
+      }
+       const contenedor = {
+         querySelector: (selector) => nodos[selector],
+         requestFullscreen() {
+           globalThis.document.fullscreenElement = this
+           globalThis.document.emitir('fullscreenchange')
+           return Promise.resolve()
+         },
+       }
+       return { nodos, canarias, atlantico, guanahani, opciones, decisiones, barcos, marcadoresInsertados, contenedor,
+         salir: iniciarSala03(contenedor, () => { aperturas++ }, () => { reinicios++ }) }
     }
     const paso = (tiempo) => {
       assert.equal(pendientes.size, 1)
@@ -1189,6 +1257,38 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
       fn(tiempo)
     }
     const primero = entrar()
+    primero.nodos['.sala-03-informacion-boton'].emitir('click')
+    assert.equal(primero.nodos['.sala-03-informacion'].hidden, false)
+    primero.nodos['.sala-03-informacion'].emitir('keydown', { key: 'Escape' })
+    assert.equal(primero.nodos['.sala-03-informacion'].hidden, true)
+    primero.nodos['.sala-03-pantalla-completa'].emitir('click')
+    await Promise.resolve()
+    assert.equal(globalThis.document.fullscreenElement, primero.contenedor)
+    assert.equal(primero.nodos['.sala-03-pantalla-completa']['aria-pressed'], 'true')
+    // Cambiar la anchura del visor no altera las coordenadas internas del plano.
+    primero.nodos['.sala-03-visor'].clientWidth = 915
+    globalThis.document.emitir('fullscreenchange')
+    assert.match(primero.nodos['.sala-03-plano'].style.transform, /scale\(/)
+    primero.nodos['.sala-03-pantalla-completa'].emitir('click')
+    await Promise.resolve()
+    assert.equal(globalThis.document.fullscreenElement, null)
+    assert.equal(primero.nodos['.sala-03-pantalla-completa']['aria-pressed'], 'false')
+    const solicitarPantalla = primero.contenedor.requestFullscreen
+    primero.contenedor.requestFullscreen = undefined
+    primero.nodos['.sala-03-pantalla-completa'].emitir('click')
+    await Promise.resolve()
+    assert.equal(primero.nodos['.sala-03-pantalla-estado'].hidden, false)
+    primero.contenedor.requestFullscreen = () => Promise.reject(new Error('API denegada'))
+    primero.nodos['.sala-03-pantalla-completa'].emitir('click')
+    await Promise.resolve()
+    await Promise.resolve()
+    assert.match(primero.nodos['.sala-03-pantalla-estado'].textContent, /no ha permitido/)
+    primero.contenedor.requestFullscreen = solicitarPantalla
+    primero.nodos['.sala-03-pantalla-completa'].emitir('click')
+    await Promise.resolve()
+    globalThis.document.exitFullscreen() // Escape del navegador, sin pulsar el botón.
+    assert.equal(primero.nodos['.sala-03-pantalla-completa']['aria-pressed'], 'false')
+    primero.nodos['.sala-03-visor'].clientWidth = 850
     primero.nodos['.sala-03-marcador'].emitir('click')
     primero.nodos['.sala-03-zarpar'].emitir('click')
     primero.nodos['.sala-03-cine-saltar'].emitir('click')
@@ -1212,6 +1312,30 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
     segundo.nodos['.sala-03-canarias-saltar'].emitir('click')
     assert.equal(JSON.parse(datos.get('legado:sala-03:canarias')).videoVisto, true)
     assert.equal(segundo.nodos['.sala-03-ficha'].hidden, false)
+    assert.equal(segundo.nodos['.sala-03-ficha'].role, 'dialog')
+    assert.equal(segundo.nodos['.sala-03-ficha']['aria-modal'], 'true')
+    assert.equal(segundo.nodos['.sala-03-aprendizaje-titulo'].hidden, false)
+    assert.equal(segundo.nodos['.sala-03-aprendizaje-titulo'].enFoco, true)
+    assert.equal(segundo.nodos['.sala-03-visor'].inert, true)
+    const documentoAnterior = globalThis.document
+    globalThis.document = { activeElement: segundo.nodos['.sala-03-aprendizaje-titulo'] }
+    let tabImpedido = false
+    segundo.nodos['.sala-03-ficha'].emitir('keydown', {
+      key: 'Tab', shiftKey: true, preventDefault() { tabImpedido = true },
+    })
+    assert.equal(tabImpedido, false) // Retroceder desde el título alcanza el cierre.
+    globalThis.document.activeElement = segundo.nodos['.sala-03-ficha-cerrar']
+    segundo.nodos['.sala-03-ficha'].emitir('keydown', {
+      key: 'Tab', shiftKey: true, preventDefault() { tabImpedido = true },
+    })
+    assert.equal(tabImpedido, true)
+    assert.equal(segundo.opciones[2].enFoco, true)
+    globalThis.document = documentoAnterior
+    segundo.nodos['.sala-03-ficha'].emitir('keydown', { key: 'Escape' })
+    assert.equal(segundo.nodos['.sala-03-ficha'].hidden, true)
+    assert.equal(segundo.nodos['.sala-03-visor'].inert, false)
+    segundo.canarias.emitir('click')
+    assert.equal(segundo.nodos['.sala-03-ficha'].role, 'dialog')
     segundo.nodos['.sala-03-pregunta'].emitir('click', { target: segundo.opciones[0] })
     assert.equal(segundo.atlantico['aria-expanded'], undefined)
     assert.equal(segundo.nodos['.sala-03-continuar'].hidden, true)
@@ -1238,6 +1362,7 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
     assert.equal(segundo.nodos['.sala-03-plano'].style.transform, inicioVista)
     continuar.emitir('click') // Activación nativa: Enter/Espacio sobre un botón enfocado.
     assert.equal(segundo.nodos['.sala-03-ficha'].hidden, true)
+    assert.equal(segundo.nodos['.sala-03-visor'].inert, false)
     assert.equal(segundo.nodos['.sala-03-visor'].enFoco, true)
     assert.equal(pendientes.size, 0)
     const vistaAlContinuar = segundo.nodos['.sala-03-plano'].style.transform
@@ -1256,6 +1381,10 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
     segundo.salir()
     const tercero = entrar()
     assert.equal(tercero.nodos['.sala-03-cine-canarias'].hidden, true)
+    assert.equal(tercero.nodos['.sala-03-ficha'].role, 'dialog')
+    assert.equal(tercero.nodos['.sala-03-visor'].inert, true)
+    assert.equal(tercero.nodos['.sala-03-continuar'].enFoco, true)
+    assert.equal(tercero.nodos['.sala-03-continuar'].hidden, false)
     tercero.canarias.emitir('click')
     assert.equal(tercero.nodos['.sala-03-ficha-estado'].textContent, 'Llegada completada')
     assert.equal(tercero.nodos['.sala-03-continuar'].hidden, false)
@@ -1323,6 +1452,8 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
     assert.equal(quinto.nodos['#sala-03-ficha-titulo'].textContent, 'En medio del Atlántico')
     assert.equal(quinto.nodos['.sala-03-adentrarse'].hidden, true)
     assert.equal(quinto.nodos['.sala-03-atlantico-contenido'].hidden, false)
+    assert.equal(quinto.nodos['.sala-03-ficha'].role, 'dialog')
+    assert.equal(quinto.nodos['.sala-03-aprendizaje-titulo'].enFoco, true)
     assert.equal(quinto.nodos['.sala-03-continuar-guanahani'].hidden, true)
     assert.equal(quinto.guanahani['aria-expanded'], undefined)
     quinto.nodos['.sala-03-decision'].emitir('click', { target: quinto.decisiones[1] })
@@ -1419,7 +1550,7 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
     sexto.salir()
     assert.equal(JSON.parse(datos.get('legado:sala-03:canarias')).progresoGuanahani, 0.5)
     assert.equal(pendientes.size, 0)
-    const septimo = entrar()
+    const septimo = entrar({ bloquearGuanahani: true })
     assert.equal(septimo.nodos['.sala-03-rastro-revelar']['stroke-dashoffset'], '0')
     assert.equal(septimo.nodos['.sala-03-rastro-atlantico-revelar']['stroke-dashoffset'], '0')
     assert.equal(septimo.nodos['.sala-03-rastro-guanahani-revelar']['stroke-dashoffset'], '0.5')
@@ -1432,10 +1563,20 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
     assert.equal(septimo.nodos['.sala-03-rastro-guanahani-revelar']['stroke-dashoffset'], '0')
     assert.equal(JSON.parse(datos.get('legado:sala-03:canarias')).guanahani, 'llegada')
     assert.equal(JSON.parse(datos.get('legado:sala-03:canarias')).progresoGuanahani, 1)
-    assert.equal(septimo.nodos['#sala-03-ficha-titulo'].textContent, 'Guanahaní, 12 de octubre de 1492')
-    assert.equal(septimo.nodos['.sala-03-ficha-estado'].textContent, 'Llegada completada')
-    assert.equal(septimo.nodos['#sala-03-ficha-titulo'].enFoco, true)
+    assert.equal(septimo.nodos['.sala-03-cine-guanahani'].hidden, false)
+    assert.equal(septimo.nodos['.sala-03-cine-guanahani video'].playbackRate, 1)
+    assert.equal(septimo.nodos['.sala-03-cine-guanahani video'].muted, false)
+    assert.equal(aperturas, 0)
+    await Promise.resolve()
+    assert.equal(septimo.nodos['.sala-03-guanahani-reproducir'].hidden, false)
+    assert.equal(septimo.nodos['.sala-03-guanahani-aviso'].hidden, false)
+    septimo.nodos['.sala-03-guanahani-saltar'].emitir('click')
+    assert.equal(septimo.nodos['.sala-03-ficha'].hidden, true)
+    assert.equal(JSON.parse(datos.get('legado:sala-03:canarias')).videoGuanahaniVisto, true)
     assert.equal(septimo.nodos['.sala-03-cine-atlantico'].hidden, true)
+    assert.equal(aperturas, 1)
+    septimo.nodos['.sala-03-guanahani-saltar'].emitir('click')
+    assert.equal(aperturas, 1)
     assert.equal(pendientes.size, 0)
     septimo.salir()
     const octavo = entrar()
@@ -1447,28 +1588,57 @@ test('salir y reentrar recupera navegación o llegada sin reiniciar la partida',
     assert.equal(pendientes.size, 0)
     octavo.guanahani.emitir('click')
     assert.equal(octavo.nodos['#sala-03-ficha-titulo'].textContent, 'Guanahaní, 12 de octubre de 1492')
+    assert.equal(octavo.nodos['.sala-03-guanahani-recompensa'].hidden, false)
+    globalThis.window = { localStorage: { getItem: () => '["colon"]' } }
+    octavo.nodos['.sala-03-guanahani-repetir'].emitir('click')
+    assert.equal(octavo.nodos['.sala-03-cine-guanahani'].hidden, false)
+    octavo.nodos['.sala-03-guanahani-saltar'].emitir('click')
+    assert.equal(aperturas, 1)
+    assert.equal(octavo.nodos['.sala-03-ficha'].hidden, false)
     assert.equal(octavo.nodos['.sala-03-rumbo-guanahani'].hidden, true)
     octavo.salir()
     const estadoReducido = JSON.parse(datos.get('legado:sala-03:canarias'))
     datos.set('legado:sala-03:canarias', JSON.stringify({
-      ...estadoReducido, guanahani: 'pendiente', progresoGuanahani: 0,
+      ...estadoReducido, guanahani: 'pendiente', progresoGuanahani: 0, videoGuanahaniVisto: false,
     }))
+    globalThis.window = anteriores.ventana
+    globalThis.document = anteriores.documento
     globalThis.matchMedia = () => ({ matches: true })
     const noveno = entrar()
     assert.equal(noveno.nodos['.sala-03-rastro-guanahani-revelar']['stroke-dashoffset'], undefined)
     noveno.guanahani.emitir('click')
     noveno.nodos['.sala-03-rumbo-guanahani'].emitir('click')
     assert.equal(noveno.nodos['.sala-03-rastro-guanahani-revelar']['stroke-dashoffset'], '0')
-    assert.equal(noveno.nodos['#sala-03-ficha-titulo'].textContent, 'Guanahaní, 12 de octubre de 1492')
+    assert.equal(noveno.nodos['.sala-03-cine-guanahani'].hidden, false)
+    noveno.nodos['.sala-03-cine-guanahani video'].emitir('ended')
+    assert.equal(aperturas, 2)
+    noveno.nodos['.sala-03-cine-guanahani video'].emitir('ended')
+    assert.equal(aperturas, 2)
     assert.equal(JSON.parse(datos.get('legado:sala-03:canarias')).guanahani, 'llegada')
     assert.equal(pendientes.size, 0)
     noveno.salir()
+    // Reiniciar tras haber obtenido la carta no la borra ni fuerza la llegada.
+    globalThis.window = { localStorage: { getItem: () => '["colon"]' } }
+    const repeticion = entrar()
+    repeticion.nodos['.sala-03-reiniciar'].emitir('click')
+    assert.equal(reinicios, 1)
+    assert.deepEqual(JSON.parse(datos.get('legado:sala-03:canarias')), { reinicioVoluntario: true })
+    repeticion.salir()
+    assert.deepEqual(JSON.parse(datos.get('legado:sala-03:canarias')), { reinicioVoluntario: true })
+    const desdePalos = entrar()
+    assert.equal(desdePalos.marcadoresInsertados.length, 0)
+    assert.equal(desdePalos.nodos['.sala-03-reinicio-error'].hidden, true)
+    desdePalos.nodos['.sala-03-marcador'].emitir('click')
+    assert.equal(desdePalos.nodos['.sala-03-zarpar'].hidden, false)
+    desdePalos.salir()
+    assert.equal(JSON.parse(datos.get('legado:sala-03:canarias')).reinicioVoluntario, true)
   } finally {
     globalThis.ResizeObserver = anteriores.observador
     globalThis.requestAnimationFrame = anteriores.raf
     globalThis.cancelAnimationFrame = anteriores.cancelar
     globalThis.sessionStorage = anteriores.almacen
     globalThis.matchMedia = anteriores.medios
+    globalThis.window = anteriores.ventana
     await vite.close()
   }
 })

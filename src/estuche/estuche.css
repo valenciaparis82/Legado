@@ -87,6 +87,19 @@ button:focus-visible { outline: 3px solid #f4ecda; outline-offset: 4px; }
   cursor: pointer;
 }
 .estuche-abrir:focus-visible { outline: 3px solid #f4ecda; outline-offset: 4px; }
+.estuche-abrir-etiqueta {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #b78d4d;
+  color: #f4ecda;
+  background: #061725;
+  font-size: clamp(0.7rem, 1.5vw, 0.95rem);
+  box-shadow: 0 2px 8px #01080c99;
+}
 .estuche-escena[data-estado='abierto'] .estuche-abrir,
 .estuche-escena[data-estado='cerrando'] .estuche-abrir {
   visibility: hidden;

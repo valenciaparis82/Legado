@@ -23,6 +23,21 @@
 }
 .sala-03-cabecera > span { color: #e5b766; font-size: 0.75rem; letter-spacing: 0.14em; }
 .sala-03-marca, .sala-03-volver { color: #e5b766; text-underline-offset: 0.25em; }
+.sala-03-reiniciar {
+  min-height: 2.4rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid #94774b;
+  color: #f4ecda;
+  background: #102b3b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+}
+.sala-03-reinicio-error { margin: 0; color: #f4ecda; }
+.sala-03-reinicio-error[hidden] { display: none; }
+.sala-03-reiniciar-icono { display: none; }
+.en-sala-03 #app:fullscreen { width: 100%; height: 100%; max-width: none; padding: 0; overflow: hidden; background: #061725; }
+.en-sala-03 #app:fullscreen .sala-03 { height: 100%; }
 .sala-03-marca { letter-spacing: 0.12em; text-decoration: none; }
 .sala-03-volver { font-size: 0.82rem; }
 .sala-03-principal {
@@ -146,9 +161,58 @@
   box-shadow: 0 0.5rem 1.5rem #01080c99;
   font-size: 0.9rem;
 }
+.sala-03-informacion {
+  position: absolute;
+  z-index: 4;
+  right: max(0.5rem, env(safe-area-inset-right));
+  bottom: max(3.9rem, calc(env(safe-area-inset-bottom) + 3.4rem));
+  width: min(24rem, calc(100% - 1rem));
+  max-height: calc(100% - 4.5rem);
+  overflow: auto;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #b78d4d;
+  background: #061725;
+  box-shadow: 0 0.6rem 1.5rem #01080cbb;
+  font-size: 0.86rem;
+}
+.sala-03-informacion[hidden], .sala-03-pantalla-estado[hidden] { display: none; }
+.sala-03-informacion p { margin: 0.5rem 0; }
+.sala-03-informacion-cerrar { float: right; min-width: 44px; min-height: 44px; border: 1px solid #b78d4d; background: #102b3b; color: #f4ecda; font: inherit; font-size: 1.3rem; cursor: pointer; }
+.sala-03-pantalla-estado { position: absolute; z-index: 5; top: 3.4rem; left: 50%; width: min(28rem, 90%); padding: 0.5rem; transform: translateX(-50%); border: 1px solid #b78d4d; background: #061725; text-align: center; }
+.sala-03-marco--aprendizaje::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: #020b15a8;
+}
+.sala-03-ficha.sala-03-ficha--aprendizaje {
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: min(39rem, calc(100% - 1rem));
+  max-height: calc(100% - 1rem);
+  transform: translate(-50%, -50%);
+  border: 2px solid #b78d4d;
+  border-radius: 0.35rem;
+  background: #061725;
+  box-shadow: 0 1.5rem 3rem #01080cdd;
+  overscroll-behavior: contain;
+}
+.sala-03-ficha--aprendizaje > :is(#sala-03-ficha-titulo, .sala-03-ficha-fecha, .sala-03-ficha-relato),
+.sala-03-ficha--aprendizaje :is(.sala-03-canarias-contenido, .sala-03-atlantico-contenido) > :not(.sala-03-pregunta):not(.sala-03-respuesta-estado):not(.sala-03-decision-estado):not(.sala-03-continuar):not(.sala-03-continuar-guanahani) {
+  display: none;
+}
+.sala-03-ficha--aprendizaje .sala-03-aprendizaje-titulo {
+  margin: 0.3rem 0 0;
+  color: #f4ecda;
+  font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+}
+.sala-03-ficha .sala-03-aprendizaje-titulo[hidden] { display: none; }
+.sala-03-ficha--aprendizaje .sala-03-pregunta { margin-top: 0.7rem; }
 .sala-03-ficha[hidden], #sala-03-embarcaciones[hidden],
 .sala-03-ficha button[hidden], .sala-03-canarias-contenido[hidden],
-.sala-03-atlantico-contenido[hidden] { display: none; }
+.sala-03-atlantico-contenido[hidden], .sala-03-guanahani-contenido[hidden] { display: none; }
 .sala-03-ficha-cabecera {
   display: flex;
   align-items: flex-start;
@@ -174,7 +238,7 @@
 }
 .sala-03-ficha-cerrar { flex-shrink: 0; font-size: 1.4rem; }
 .sala-03-expedicion { padding: 0.4rem 0.75rem; }
-.sala-03-ficha :is(.sala-03-zarpar, .sala-03-rumbo, .sala-03-adentrarse, .sala-03-rumbo-guanahani, .sala-03-continuar, .sala-03-continuar-guanahani) {
+.sala-03-ficha :is(.sala-03-zarpar, .sala-03-rumbo, .sala-03-adentrarse, .sala-03-rumbo-guanahani, .sala-03-continuar, .sala-03-continuar-guanahani, .sala-03-guanahani-recompensa) {
   display: block;
   width: 100%;
   margin-top: 0.8rem;
@@ -185,11 +249,11 @@
   font-size: 1.05rem;
   transition: background-color 160ms ease, box-shadow 160ms ease;
 }
-.sala-03-ficha :is(.sala-03-zarpar, .sala-03-rumbo, .sala-03-adentrarse, .sala-03-rumbo-guanahani, .sala-03-continuar, .sala-03-continuar-guanahani):is(:hover, :focus-visible) { background: #f0d093; box-shadow: 0 0 0 2px #e5b766; }
-.sala-03-ficha :is(.sala-03-zarpar, .sala-03-rumbo, .sala-03-adentrarse, .sala-03-rumbo-guanahani, .sala-03-continuar, .sala-03-continuar-guanahani):active { background: #ad864b; }
+.sala-03-ficha :is(.sala-03-zarpar, .sala-03-rumbo, .sala-03-adentrarse, .sala-03-rumbo-guanahani, .sala-03-continuar, .sala-03-continuar-guanahani, .sala-03-guanahani-recompensa):is(:hover, :focus-visible) { background: #f0d093; box-shadow: 0 0 0 2px #e5b766; }
+.sala-03-ficha :is(.sala-03-zarpar, .sala-03-rumbo, .sala-03-adentrarse, .sala-03-rumbo-guanahani, .sala-03-continuar, .sala-03-continuar-guanahani, .sala-03-guanahani-recompensa):active { background: #ad864b; }
 .sala-03-repetir { display: block; margin-top: 0.8rem; padding: 0.4rem 0.75rem; }
 .sala-03-ficha ul { margin-bottom: 0; padding-left: 1.4rem; }
-.sala-03-canarias-contenido p, .sala-03-atlantico-contenido p { line-height: 1.45; }
+.sala-03-canarias-contenido p, .sala-03-atlantico-contenido p, .sala-03-guanahani-contenido p { line-height: 1.45; }
 .sala-03-canarias-fuente { color: #e4d2b2; font-size: 0.8rem; }
 .sala-03-pregunta { margin: 1rem 0 0; padding: 0.6rem; border: 1px solid #94774b; }
 .sala-03-pregunta legend { padding: 0 0.3rem; }
@@ -201,7 +265,9 @@
   text-align: left;
 }
 .sala-03-pregunta button:disabled { opacity: 0.7; cursor: default; }
-.sala-03-canarias-repetir, .sala-03-atlantico-repetir { padding: 0.5rem; }
+.sala-03-canarias-repetir, .sala-03-atlantico-repetir, .sala-03-guanahani-repetir { padding: 0.5rem; }
+.sala-03-guanahani-contenido a { color: #e5b766; }
+.sala-03-guanahani-contenido [hidden] { display: none; }
 .sala-03-respuesta-estado, .sala-03-decision-estado { color: #e5b766; }
 .sala-03-cine {
   position: fixed;
@@ -251,7 +317,7 @@
 .sala-03-cine-saltar { text-decoration: underline; text-underline-offset: 0.25em; }
 .sala-03-cine-acciones button:is(:hover, :active) { background: #23465a; }
 .sala-03-cine button:focus-visible { outline: 3px solid #f4ecda; outline-offset: 3px; }
-.sala-03-cine:is(.sala-03-cine-canarias, .sala-03-cine-atlantico) video { max-height: calc(100dvh - 8rem); aspect-ratio: auto; }
+.sala-03-cine:is(.sala-03-cine-canarias, .sala-03-cine-atlantico, .sala-03-cine-guanahani) video { max-height: calc(100dvh - 8rem); aspect-ratio: auto; }
 @media (prefers-reduced-motion: reduce) {
   .sala-03-marcador, .sala-03-zarpar, .sala-03-cine { transition: none; }
 }
@@ -274,9 +340,10 @@
   cursor: pointer;
 }
 .sala-03-controles button:disabled { opacity: 0.5; cursor: default; }
+.sala-03-informacion-boton { display: none; }
 .sala-03-rotacion { display: none; }
 @media (max-width: 760px) {
-  .sala-03-cabecera { min-height: 2.7rem; }
+  .sala-03-cabecera { min-height: 2.7rem; flex-wrap: wrap; }
   .sala-03-marca, .sala-03-cabecera > span { font-size: 0.7rem; }
   .sala-03-volver { font-size: 0.72rem; }
   .sala-03-principal { padding-top: 0.3rem; }
@@ -287,10 +354,66 @@
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .sala-03-ficha { width: min(18rem, 48%); font-size: 0.8rem; }
+  .sala-03-ficha.sala-03-ficha--aprendizaje {
+    width: min(39rem, calc(100% - 0.75rem));
+    max-height: calc(100% - 0.5rem);
+    padding: 0.55rem 0.8rem;
+  }
   .sala-03-ficha h2 { font-size: 1.1rem; }
   .sala-03-introduccion p:last-child { font-size: 0.7rem; }
   .sala-03-pie p { font-size: 0.68rem; }
   .sala-03-principal { padding-top: 0.25rem; }
+}
+/* El móvil horizontal concede el alto disponible al visor: los textos siguen
+   en el DOM para lectura asistida, pero dejan de consumir filas de la cuadrícula. */
+@media (orientation: landscape) and (max-height: 480px) and (hover: none) and (pointer: coarse) {
+  .sala-03 { grid-template-rows: auto minmax(0, 1fr); }
+  .sala-03-cabecera {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.4rem;
+    min-height: 0;
+    padding: max(0.2rem, env(safe-area-inset-top)) max(0.65rem, env(safe-area-inset-right)) 0.2rem max(0.65rem, env(safe-area-inset-left));
+  }
+  .sala-03-cabecera > span { margin-right: auto; white-space: nowrap; }
+  .sala-03-marca, .sala-03-volver { white-space: nowrap; }
+  .sala-03-reiniciar { min-width: 44px; min-height: 36px; padding: 0.1rem; }
+  .sala-03-reiniciar-texto { display: none; }
+  .sala-03-reiniciar-icono { display: inline; font-size: 1.2rem; }
+  .sala-03-principal { display: grid; grid-template-rows: minmax(0, 1fr); padding: 0; min-height: 0; }
+  .sala-03 h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sala-03-experiencia { position: relative; grid-template-rows: minmax(0, 1fr); gap: 0; min-height: 0; }
+  .sala-03-introduccion, .sala-03-pie > p {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  .sala-03-marco { min-height: 0; padding: 0; border-inline: 0; }
+  .sala-03-pie {
+    position: absolute; z-index: 2;
+    right: max(0.4rem, env(safe-area-inset-right));
+    bottom: max(0.4rem, env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .sala-03-controles { gap: 0.2rem; pointer-events: auto; }
+  .sala-03-controles button { min-width: 44px; min-height: 44px; padding: 0.2rem 0.4rem; background: #102b3bf2; }
+  .sala-03-restablecer { font-size: 0; }
+  .sala-03-restablecer::after { content: '⌖'; font-size: 1.3rem; }
+  .sala-03-informacion-boton { display: inline-block; }
+  .sala-03-ficha {
+    top: 0.3rem; left: 0.3rem;
+    width: min(21rem, calc(100% - 0.6rem));
+    max-height: calc(100% - 0.6rem);
+    overscroll-behavior: contain;
+  }
+  .sala-03-ficha.sala-03-ficha--aprendizaje {
+    width: min(39rem, calc(100% - 0.75rem));
+    max-height: calc(100% - 0.5rem);
+  }
+  .sala-03-cine { gap: 0.25rem; }
+  .sala-03-cine video,
+  .sala-03-cine:is(.sala-03-cine-canarias, .sala-03-cine-atlantico, .sala-03-cine-guanahani) video {
+    max-height: calc(100dvh - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
 }
 /* No usar solo orientation:portrait: una ventana estrecha de escritorio no
    debe ocultar la sala. Tampoco se fuerza la orientación del dispositivo. */

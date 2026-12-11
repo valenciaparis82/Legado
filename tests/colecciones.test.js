@@ -12,7 +12,7 @@ test('cuatro colecciones temáticas con IDs de cartas compartidos, sin salas nar
     'Mujeres que hicieron historia', 'Arte, ciencia y pensamiento',
   ])
   assert.ok(colecciones.every((coleccion) => !('salas' in coleccion)))
-  assert.deepEqual(colecciones[0].cartas, ['isabel-i', 'boabdil'])
+  assert.deepEqual(colecciones[0].cartas, ['isabel-i', 'boabdil', 'colon'])
   assert.deepEqual(colecciones[1].cartas, ['gran-capitan'])
   assert.deepEqual(colecciones[2].cartas, ['isabel-i'])
   assert.deepEqual(colecciones[3].cartas, ['quevedo'])

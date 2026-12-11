@@ -23,7 +23,7 @@ export function crearEstuche(id, modoPrueba = false) {
               <span class="estuche-cara estuche-cara-trasera">
                 <img src="${imagenes.reverso}" alt="" />
                 <span class="carta-reverso-contenido">
-                  <span class="carta-reverso-identidad"><span>${carta.cargo}</span><span>Reinado: ${carta.reinado}</span></span>
+                   <span class="carta-reverso-identidad"><span>${carta.cargo}</span>${carta.reinado ? `<span>Reinado: ${carta.reinado}</span>` : ''}</span>
                   <span class="carta-reverso-descripcion">${carta.descripcion}</span>
                   <span class="carta-reverso-hitos">${carta.hitos.map((hito) => `<span>${hito}</span>`).join('')}</span>
                    ${id === 'isabel-i' ? `<span class="carta-reverso-pie">LEGADO · ${carta.rareza.toLocaleUpperCase('es')}</span>` : ''}
@@ -32,12 +32,12 @@ export function crearEstuche(id, modoPrueba = false) {
             </span>
           </button>
         </div>
-        <span id="estuche-reverso-descripcion" class="solo-lectores">${carta.nombre}. ${carta.fechas}. ${carta.cargo}. Reinado: ${carta.reinado}. ${carta.descripcion} ${carta.hitos.join('. ')}. LEGADO · ${carta.rareza}.</span>
+         <span id="estuche-reverso-descripcion" class="solo-lectores">${carta.nombre}. ${carta.fechas}. ${carta.cargo}. ${carta.reinado ? `Reinado: ${carta.reinado}. ` : ''}${carta.descripcion} ${carta.hitos.join('. ')}. LEGADO · ${carta.rareza}. Recreación artística generada mediante IA.</span>
         <div class="estuche-tapa" aria-hidden="true">
           <div class="estuche-tapa-cara estuche-tapa-exterior"><img src="${tapaExterior}" alt="" /></div>
           <div class="estuche-tapa-cara estuche-tapa-interior"><img src="${tapaInterior}" alt="" /></div>
         </div>
-        <button class="estuche-abrir" type="button" aria-label="Abrir estuche tocando la tapa"></button>
+        <button class="estuche-abrir" type="button" aria-label="Abrir estuche tocando la tapa">${id === 'colon' ? '<span class="estuche-abrir-etiqueta" aria-hidden="true">Abrir estuche</span>' : ''}</button>
       </div>
     </section>
     <div class="presentacion-carta" hidden>
@@ -45,12 +45,14 @@ export function crearEstuche(id, modoPrueba = false) {
       <div class="presentacion-panel">
         <div class="presentacion-encuadre"></div>
         <div class="presentacion-informacion" aria-hidden="true">
-          <p class="presentacion-etiqueta">NUEVA CARTA DESCUBIERTA</p>
+           <p class="presentacion-etiqueta">${id === 'colon' ? 'CARTA ÉPICA · RECREACIÓN ARTÍSTICA CON IA' : 'NUEVA CARTA DESCUBIERTA'}</p>
           <h2>${carta.nombre}</h2>
           <p>${carta.rareza.toLocaleUpperCase('es')} · ${carta.categoria}</p>
           <div class="presentacion-acciones">
             <button class="accion-recompensa" type="button" disabled>${modoPrueba ? 'Guardar en mi colección' : 'Ver en mi álbum'}</button>
-             ${modoPrueba ? '' : id === 'isabel-i'
+             ${modoPrueba ? '' : id === 'colon'
+                ? '<a class="accion-continuar-historia" href="#/colecciones">Ir a Colecciones</a><a class="accion-continuar-historia" href="#/salas">Volver a las salas</a>'
+                : id === 'isabel-i'
                ? '<a class="accion-continuar-historia" href="#/prologo/sala-02">Continuar la historia</a>'
                : '<a class="accion-continuar-historia" href="#/salas">Volver a las salas</a>'}
           </div>
@@ -71,7 +73,7 @@ export function crearEstuche(id, modoPrueba = false) {
 // La lógica y las animaciones son idénticas en la prueba y en la recompensa.
 // Solo cambian el guardado (manual en pruebas, previo en la experiencia pública)
 // y la presencia de controles técnicos.
-export function iniciarEstuche(raiz, { id, modoPrueba = false, alAlbum }) {
+export function iniciarEstuche(raiz, { id, modoPrueba = false, alAlbum, guardarAlDescubrir = false }) {
   const escena = raiz.querySelector('.estuche-escena')
   const tapa = raiz.querySelector('.estuche-tapa')
   const carta = raiz.querySelector('.estuche-carta')
@@ -92,7 +94,7 @@ export function iniciarEstuche(raiz, { id, modoPrueba = false, alAlbum }) {
   let girando = false
   let generacion = 0
   let animacionCarta = null
-  let guardada = !modoPrueba
+  let guardada = !modoPrueba && !guardarAlDescubrir
   let secuencia
   let estadoAnterior = null
 
@@ -101,6 +103,11 @@ export function iniciarEstuche(raiz, { id, modoPrueba = false, alAlbum }) {
       mensaje.textContent = 'No se pudo leer la colección. Comprueba el almacenamiento antes de guardar.'
     }
     if (accesoAlbum) accesoAlbum.hidden = !guardada
+  }
+  if (guardarAlDescubrir) {
+    try { guardada = obtenerDesbloqueadas().includes(id) } catch {
+      mensaje.textContent = 'No se pudo leer la colección. Podrás reintentar el guardado tras descubrir la carta.'
+    }
   }
 
   function avisarSalida(evento) {
@@ -174,6 +181,20 @@ export function iniciarEstuche(raiz, { id, modoPrueba = false, alAlbum }) {
     animacion?.cancel()
     animacionCarta = null
     secuencia.completarPresentacion()
+    // El descubrimiento ocurre al terminar el vuelo de la carta, no al llegar
+    // al mapa ni al terminar el vídeo. Si falla el almacenamiento, el botón
+    // de la presentación permite reintentar sin repetir la navegación.
+    if (guardarAlDescubrir && !guardada) {
+      try {
+        guardarCarta(id)
+        guardada = true
+        mostrarEstado({ estado: secuencia.estadoActual(), faseCarta: secuencia.faseCartaActual(),
+          invertida: carta.classList.contains('carta-invertida') })
+        mensaje.textContent = 'Carta descubierta y guardada en tu colección.'
+      } catch {
+        mensaje.textContent = 'No se pudo guardar la carta. Usa «Guardar en mi colección» para reintentar.'
+      }
+    }
     carta.focus({ preventScroll: true })
   }
   function terminarGiroCarta() {

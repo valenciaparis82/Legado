@@ -25,6 +25,16 @@ export const cartas = [
     hitos: ['1491 · Capitulaciones para la entrega de Granada'],
   },
   {
+    id: 'colon',
+    nombre: 'Cristóbal Colón',
+    rareza: 'Épica',
+    categoria: 'Monarquía Hispánica',
+    fechas: 'Siglos XV–XVI',
+    cargo: 'Navegante al servicio de los Reyes Católicos',
+    descripcion: 'Dirigió la expedición que llegó a Guanahaní, una isla habitada de las Bahamas, el 12 de octubre de 1492. La identificación actual de la isla sigue debatida.',
+    hitos: ['1492 · Llegada a Guanahaní'],
+  },
+  {
     id: 'gran-capitan',
     nombre: 'Gonzalo Fernández de Córdoba',
     nombreVisible: 'El Gran Capitán',

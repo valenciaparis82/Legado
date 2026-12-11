@@ -13,22 +13,26 @@ function almacenamiento() {
   }
 }
 
-test('cuatro cartas reales con recursos independientes sin sustituir a Isabel', () => {
-  assert.equal(cartas.length, 4)
+test('cinco cartas reales con recursos independientes sin sustituir a Isabel', () => {
+  assert.equal(cartas.length, 5)
   assert.equal(cartas[0].id, 'isabel-i')
   assert.equal(cartas[0].categoria, 'Monarquía Hispánica')
   assert.equal(cartas[1].id, 'boabdil')
   assert.equal(cartas[1].nombreHistorico, 'Muhammad XII')
   assert.equal(cartas[1].rareza.toUpperCase(), 'ÉPICA')
   assert.equal(cartas[1].categoria, 'Reino nazarí de Granada')
-  assert.equal(cartas[2].id, 'gran-capitan')
-  assert.equal(cartas[2].inicial, true)
-  assert.equal(cartas[2].rareza, 'Mítica')
-  assert.equal(cartas.filter(({ id }) => id === 'quevedo').length, 1)
-  assert.equal(cartas[3].nombre, 'Francisco de Quevedo')
-  assert.equal(cartas[3].subtitulo, 'El ingenio del Siglo de Oro')
-  assert.equal(cartas[3].rareza.toUpperCase(), 'ÉPICA')
+  assert.equal(cartas[2].id, 'colon')
+  assert.equal(cartas[2].rareza, 'Épica')
+  assert.equal(cartas[2].categoria, 'Monarquía Hispánica')
+  assert.equal(cartas[2].inicial, undefined)
+  assert.equal(cartas[3].id, 'gran-capitan')
   assert.equal(cartas[3].inicial, true)
+  assert.equal(cartas[3].rareza, 'Mítica')
+  assert.equal(cartas.filter(({ id }) => id === 'quevedo').length, 1)
+  assert.equal(cartas[4].nombre, 'Francisco de Quevedo')
+  assert.equal(cartas[4].subtitulo, 'El ingenio del Siglo de Oro')
+  assert.equal(cartas[4].rareza.toUpperCase(), 'ÉPICA')
+  assert.equal(cartas[4].inicial, true)
   const recursos = readFileSync(new URL('../src/coleccion/recursos.js', import.meta.url), 'utf8')
   assert.match(recursos, /isabelCatolica\/anverso.png/)
   assert.match(recursos, /isabelCatolica\/reverso.png/)
@@ -38,6 +42,15 @@ test('cuatro cartas reales con recursos independientes sin sustituir a Isabel', 
   assert.match(recursos, /gran-capitan\/reverso.png/)
   assert.match(recursos, /quevedo\/anverso.png/)
   assert.match(recursos, /quevedo\/reverso.png/)
+  assert.match(recursos, /colon\/anverso.png/)
+  assert.match(recursos, /colon\/reverso.png/)
+})
+
+test('Colón se guarda solo una vez, sin conceder otras cartas', () => {
+  const almacen = almacenamiento()
+  assert.equal(guardarCarta('colon', almacen), true)
+  assert.equal(guardarCarta('colon', almacen), false)
+  assert.deepEqual(obtenerDesbloqueadas(almacen), ['colon'])
 })
 
 test('la carta inicial se deriva sin escribir ni cambiar recompensas de las salas', () => {

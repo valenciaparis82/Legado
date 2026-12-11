@@ -7,12 +7,14 @@ import videoPartida from '../../images/sala-03/videos/salida-palos-1492.mp4?url'
 import audioPartida from '../../images/sala-03/audios/locucion-salida-palos-1492.mp3?url'
 import videoCanarias from '../../images/sala-03/videos/LEGADO_Canarias_1492.mp4?url'
 import videoAtlantico from '../../images/sala-03/videos/LEGADO_Atlantico_1492.mp4?url'
+import videoGuanahani from '../../images/sala-03/videos/LEGADO_guanahani_1492.mp4?url'
 import { crearReproduccionPartida } from './reproduccion-partida.js'
 import { crearReproduccionCanarias } from './reproduccion-canarias.js'
 import { flota } from './flota.js'
 import { crearRutaCanarias, crearAnimacionCanarias } from './navegacion-canarias.js'
 import { crearRutaAtlantico, DURACION_ATLANTICO } from './navegacion-atlantico.js'
 import { crearRutaGuanahani, DURACION_GUANAHANI } from './navegacion-guanahani.js'
+import { obtenerDesbloqueadas } from '../coleccion/coleccion.js'
 
 const centroFlota = {
   x: flota.reduce((total, barco) => total + barco.posicion.x, 0) / flota.length,
@@ -45,6 +47,7 @@ function crearFicha(etapa) {
         <button type="button" class="sala-03-ficha-cerrar" aria-label="Cerrar ficha de ${etapa.nombre}">×</button>
       </div>
       <h2 id="sala-03-ficha-titulo" tabindex="-1">${etapa.nombre}</h2>
+      <h2 class="sala-03-aprendizaje-titulo" id="sala-03-aprendizaje-titulo" tabindex="-1" hidden>Pon a prueba lo aprendido</h2>
       <p class="sala-03-ficha-fecha">${etapa.fecha}</p>
       <p class="sala-03-ficha-relato">${etapa.relato}</p>
       <button type="button" class="sala-03-expedicion" aria-controls="sala-03-embarcaciones" aria-expanded="false">Conocer la expedición</button>
@@ -68,7 +71,7 @@ function crearFicha(etapa) {
           <button type="button" data-respuesta="c">C. Porque allí encontraron el continente americano.</button>
         </fieldset>
         <p class="sala-03-respuesta-estado" role="status" aria-live="polite"></p>
-        <button type="button" class="sala-03-continuar" hidden>Continuar la expedición</button>
+        <button type="button" class="sala-03-continuar" hidden>Continuar travesía</button>
       </div>
       <div class="sala-03-atlantico-contenido" hidden>
         <p>Tras abandonar La Gomera el 6 de septiembre de 1492, la expedición se adentró en el océano Atlántico.</p>
@@ -89,6 +92,15 @@ function crearFicha(etapa) {
         <button type="button" class="sala-03-continuar-guanahani" hidden>Continuar hacia Guanahaní</button>
         <p class="sala-03-canarias-fuente">Esta decisión es un ejercicio educativo, no una elección documentada de un tripulante concreto.</p>
       </div>
+      <div class="sala-03-guanahani-contenido" hidden>
+        <p>La expedición llegó el 12 de octubre de 1492 a Guanahaní, una isla habitada en el ámbito de las Bahamas. Su identificación con una isla actual sigue debatida.</p>
+        <p class="sala-03-canarias-fuente">El audiovisual y la carta son recreaciones artísticas realizadas con IA, no documentación visual de 1492.</p>
+        <button type="button" class="sala-03-guanahani-repetir">Volver a ver la llegada a Guanahaní</button>
+        <button type="button" class="sala-03-guanahani-recompensa" hidden>Abrir estuche</button>
+        <a class="sala-03-guanahani-album" href="#/album?carta=colon" hidden>Ver la carta en mi álbum</a>
+        <p class="sala-03-guanahani-estado" role="status" aria-live="polite"></p>
+        <a href="#/colecciones">Ir a Colecciones</a> · <a href="#/salas">Volver a las salas</a>
+      </div>
     </aside>
   `
 }
@@ -100,7 +112,9 @@ export function crearSala03() {
       <header class="sala-03-cabecera">
         <a class="sala-03-marca" href="#/salas">LEGADO</a>
         <span>SALA 03 · 1492</span>
+        <button type="button" class="sala-03-reiniciar" aria-label="Reiniciar travesía desde Palos sin borrar las cartas"><span class="sala-03-reiniciar-texto">Reiniciar travesía</span><span class="sala-03-reiniciar-icono" aria-hidden="true">↺</span></button>
         <a class="sala-03-volver" href="#/salas">Volver al explorador de salas</a>
+        <p class="sala-03-reinicio-error" role="alert" hidden>No se pudo guardar el reinicio. La travesía actual continúa sin cambios.</p>
       </header>
       <main class="sala-03-principal">
         <h1 tabindex="-1">Rumbo a lo desconocido</h1>
@@ -138,6 +152,11 @@ export function crearSala03() {
               </div>
             </div>
             ${crearFicha(etapas[0])}
+            <aside class="sala-03-informacion" id="sala-03-informacion" aria-label="Información sobre la carta" hidden>
+              <button type="button" class="sala-03-informacion-cerrar" aria-label="Cerrar información">×</button>
+              <p>Arrastra la carta para explorarla, usa dos dedos o los controles para acercarte y selecciona los marcadores para conocer cada etapa.</p>
+              <p>Recreación retrospectiva: la representación de América no refleja los conocimientos de Colón en 1492.</p>
+            </aside>
           </div>
           <div class="sala-03-pie">
             <p>Recreación retrospectiva: la representación de América no refleja los conocimientos de Colón en 1492.</p>
@@ -145,15 +164,17 @@ export function crearSala03() {
               <button type="button" class="sala-03-alejar" aria-label="Alejar el mapa">−</button>
               <button type="button" class="sala-03-acercar" aria-label="Acercar el mapa">+</button>
               <button type="button" class="sala-03-restablecer">Restablecer vista</button>
+              <button type="button" class="sala-03-pantalla-completa" aria-label="Entrar en pantalla completa" aria-pressed="false" title="Pantalla completa"><span aria-hidden="true">⛶</span></button>
+              <button type="button" class="sala-03-informacion-boton" aria-controls="sala-03-informacion" aria-expanded="false" aria-label="Información de la carta" title="Información"><span aria-hidden="true">i</span></button>
             </div>
           </div>
+          <p class="sala-03-pantalla-estado" role="status" hidden></p>
         </section>
       </main>
     </div>
     <div class="sala-03-cine" role="dialog" aria-modal="true" aria-label="Partida de Palos de la Frontera" hidden>
       <video playsinline muted preload="none" aria-label="Recreación cinematográfica de la partida de Palos"></video>
       <audio preload="none"></audio>
-      <p class="sala-03-cine-procedencia">Recreación audiovisual generada con IA · Locución sintética de ElevenLabs</p>
       <div class="sala-03-cine-acciones">
         <p class="sala-03-cine-aviso" role="alert" hidden>No se pudo reproducir la secuencia. Puedes reintentar o continuar al mapa.</p>
         <button type="button" class="sala-03-cine-reintentar" hidden>Reintentar</button>
@@ -162,7 +183,6 @@ export function crearSala03() {
     </div>
     <div class="sala-03-cine sala-03-cine-canarias" role="dialog" aria-modal="true" aria-label="Llegada a Canarias, recreación artística asistida por IA" hidden inert>
       <video playsinline preload="none" aria-label="Recreación artística audiovisual de la escala en Canarias"></video>
-      <p class="sala-03-cine-procedencia">Recreación artística asistida por IA · Animación Hailuo AI · Locución ElevenLabs · Montaje Shotcut. No es una reconstrucción documental exacta.</p>
       <div class="sala-03-cine-acciones">
         <p class="sala-03-canarias-aviso" role="alert" hidden>No se pudo reproducir el vídeo. Puedes volver a intentarlo o continuar a la ficha histórica.</p>
         <button type="button" class="sala-03-canarias-reproducir" hidden>Reproducir llegada a Canarias</button>
@@ -171,17 +191,25 @@ export function crearSala03() {
     </div>
     <div class="sala-03-cine sala-03-cine-atlantico" role="dialog" aria-modal="true" aria-label="Travesía del Atlántico, recreación artística asistida por IA" hidden inert>
       <video playsinline preload="none" aria-label="Recreación artística audiovisual de la travesía del Atlántico"></video>
-      <p class="sala-03-cine-procedencia">Recreación artística asistida por IA · Animación Hailuo AI · Locución ElevenLabs · Montaje Shotcut. No es una reconstrucción documental exacta.</p>
       <div class="sala-03-cine-acciones">
         <p class="sala-03-atlantico-aviso" role="alert" hidden>No se pudo reproducir el vídeo. Puedes volver a intentarlo o continuar a la ficha histórica.</p>
         <button type="button" class="sala-03-atlantico-reproducir" hidden>Reproducir travesía del Atlántico</button>
         <button type="button" class="sala-03-atlantico-saltar">Saltar vídeo y ver la ficha</button>
       </div>
     </div>
+    <div class="sala-03-cine sala-03-cine-guanahani" role="dialog" aria-modal="true" aria-label="Llegada a Guanahaní, recreación artística realizada con IA" hidden inert>
+      <video playsinline preload="none" aria-label="Recreación artística audiovisual de la llegada a Guanahaní"></video>
+      <div class="sala-03-cine-acciones">
+        <p class="sala-03-guanahani-aviso" role="alert" hidden>No se pudo reproducir el vídeo. Puedes reintentarlo o saltarlo para continuar.</p>
+        <button type="button" class="sala-03-guanahani-reproducir" hidden>Ver la llegada a Guanahaní</button>
+        <button type="button" class="sala-03-guanahani-saltar">Saltar vídeo</button>
+      </div>
+    </div>
   `
 }
 
-export function iniciarSala03(contenedor) {
+export function iniciarSala03(contenedor, alAbrirEstuche = () => {},
+  alReiniciar = () => window.location.reload()) {
   const visor = contenedor.querySelector('.sala-03-visor')
   const plano = contenedor.querySelector('.sala-03-plano')
   const capaMarcadores = contenedor.querySelector('.sala-03-capa')
@@ -189,8 +217,21 @@ export function iniciarSala03(contenedor) {
   const botonAcercar = contenedor.querySelector('.sala-03-acercar')
   const botonAlejar = contenedor.querySelector('.sala-03-alejar')
   const botonRestablecer = contenedor.querySelector('.sala-03-restablecer')
+  const botonPantalla = contenedor.querySelector('.sala-03-pantalla-completa')
+  const botonInformacion = contenedor.querySelector('.sala-03-informacion-boton')
+  const informacion = contenedor.querySelector('.sala-03-informacion')
+  const cerrarInformacion = contenedor.querySelector('.sala-03-informacion-cerrar')
+  const estadoPantalla = contenedor.querySelector('.sala-03-pantalla-estado')
+  // #app contiene la sala Y los cuadros audiovisuales, que son sus hermanos.
+  const superficieCompleta = contenedor
+  const documento = globalThis.document
+  const botonReiniciar = contenedor.querySelector('.sala-03-reiniciar')
+  const errorReinicio = contenedor.querySelector('.sala-03-reinicio-error')
   const marcador = contenedor.querySelector('.sala-03-marcador')
   const ficha = contenedor.querySelector('.sala-03-ficha')
+  const marco = contenedor.querySelector('.sala-03-marco')
+  const controlesMapa = contenedor.querySelector('.sala-03-controles')
+  const tituloAprendizaje = contenedor.querySelector('.sala-03-aprendizaje-titulo')
   const cerrarFicha = contenedor.querySelector('.sala-03-ficha-cerrar')
   const estadoFicha = contenedor.querySelector('.sala-03-ficha-estado')
   const numeroFicha = contenedor.querySelector('.sala-03-ficha-numero')
@@ -211,6 +252,12 @@ export function iniciarSala03(contenedor) {
   const cine = contenedor.querySelector('.sala-03-cine')
   const cineCanarias = contenedor.querySelector('.sala-03-cine-canarias')
   const cineAtlantico = contenedor.querySelector('.sala-03-cine-atlantico')
+  const cineGuanahani = contenedor.querySelector('.sala-03-cine-guanahani')
+  const contenidoGuanahani = contenedor.querySelector('.sala-03-guanahani-contenido')
+  const repetirGuanahani = contenedor.querySelector('.sala-03-guanahani-repetir')
+  const recompensaGuanahani = contenedor.querySelector('.sala-03-guanahani-recompensa')
+  const albumGuanahani = contenedor.querySelector('.sala-03-guanahani-album')
+  const estadoGuanahani = contenedor.querySelector('.sala-03-guanahani-estado')
   const contenidoCanarias = contenedor.querySelector('.sala-03-canarias-contenido')
   const repetirCanarias = contenedor.querySelector('.sala-03-canarias-repetir')
   const pregunta = contenedor.querySelector('.sala-03-pregunta')
@@ -225,11 +272,24 @@ export function iniciarSala03(contenedor) {
   const reintentar = contenedor.querySelector('.sala-03-cine-reintentar')
   const estadoEtapas = estadoInicialEtapas()
   let guardado = null
+  let reinicioVoluntario = false
   try {
     const datos = JSON.parse(globalThis.sessionStorage?.getItem(CLAVE_SESION) ?? 'null')
+    reinicioVoluntario = datos?.reinicioVoluntario === true
     if (datos?.partida === true && ['pendiente', 'navegando', 'llegada'].includes(datos.navegacion)
       && Number.isFinite(datos.progreso) && datos.progreso >= 0 && datos.progreso <= 1) guardado = datos
   } catch { /* La sala debe seguir funcionando si el almacenamiento está bloqueado. */ }
+  // La carta persistida es la fuente de verdad entre pestañas y sesiones:
+  // quien ya la obtuvo puede revisar Guanahaní sin repetir tres travesías.
+  try {
+    if (!reinicioVoluntario && obtenerDesbloqueadas().includes('colon') && guardado?.guanahani !== 'llegada') {
+      guardado = {
+        partida: true, navegacion: 'llegada', progreso: 1, videoVisto: true, aprendizaje: true,
+        atlantico: 'llegada', progresoAtlantico: 1, videoAtlanticoVisto: true, decisionAtlantico: true,
+        guanahani: 'llegada', progresoGuanahani: 1, videoGuanahaniVisto: true,
+      }
+    }
+  } catch { /* No se infiere un desbloqueo si el almacenamiento no responde. */ }
   let marcadorCanarias = null
   let marcadorAtlantico = null
   let marcadorGuanahani = null
@@ -245,9 +305,12 @@ export function iniciarSala03(contenedor) {
     && Number.isFinite(guardado?.progresoGuanahani)
     && guardado.progresoGuanahani >= 0 && guardado.progresoGuanahani <= 1
     ? guardado.guanahani : 'pendiente'
+  let videoGuanahaniVisto = tramoGuanahaniGuardado === 'llegada' && guardado?.videoGuanahaniVisto === true
   let restaurando = true
   let marcadorActivo = marcador
+  let preguntaModal = null
   let partida = 'antes'
+  let reinicioEnCurso = false
   const punteros = new Map()
   let vista = null
   let ultimoTamano = null
@@ -409,13 +472,77 @@ export function iniciarSala03(contenedor) {
     zoom(1 / 1.25, ancho / 2, alto / 2)
   })
   botonRestablecer.addEventListener('click', restablecer)
+  function actualizarPantalla() {
+    const activa = documento?.fullscreenElement === superficieCompleta
+    botonPantalla.setAttribute('aria-pressed', String(activa))
+    botonPantalla.setAttribute('aria-label', activa ? 'Salir de pantalla completa' : 'Entrar en pantalla completa')
+    botonPantalla.title = activa ? 'Salir de pantalla completa' : 'Pantalla completa'
+    // ResizeObserver conservará el centro y el zoom al cambiar el tamaño del visor.
+    alCambiarTamano()
+  }
+  async function alternarPantalla() {
+    estadoPantalla.hidden = true
+    try {
+      if (documento?.fullscreenElement === superficieCompleta) {
+        await documento.exitFullscreen()
+      } else if (documento?.fullscreenElement) {
+        estadoPantalla.textContent = 'Sal de la pantalla completa actual antes de ampliar la sala.'
+        estadoPantalla.hidden = false
+      } else if (superficieCompleta.requestFullscreen) {
+        await superficieCompleta.requestFullscreen()
+      } else {
+        estadoPantalla.textContent = 'Este navegador no permite ampliar la sala a pantalla completa.'
+        estadoPantalla.hidden = false
+      }
+    } catch {
+      estadoPantalla.textContent = 'El navegador no ha permitido activar la pantalla completa. Puedes seguir explorando el mapa.'
+      estadoPantalla.hidden = false
+    }
+    actualizarPantalla()
+  }
+  function ocultarInformacion(devolverFoco = true) {
+    informacion.hidden = true
+    botonInformacion.setAttribute('aria-expanded', 'false')
+    if (devolverFoco) botonInformacion.focus()
+  }
+  function alternarInformacion() {
+    if (!informacion.hidden) return ocultarInformacion()
+    informacion.hidden = false
+    botonInformacion.setAttribute('aria-expanded', 'true')
+    cerrarInformacion.focus()
+  }
+  function teclasInformacion(evento) {
+    if (evento.key === 'Escape') {
+      evento.preventDefault()
+      ocultarInformacion()
+    }
+  }
+  botonPantalla.addEventListener('click', alternarPantalla)
+  documento?.addEventListener('fullscreenchange', actualizarPantalla)
+  botonInformacion.addEventListener('click', alternarInformacion)
+  cerrarInformacion.addEventListener('click', () => ocultarInformacion())
+  informacion.addEventListener('keydown', teclasInformacion)
+  function reiniciarTravesia() {
+    try {
+      // Reemplazamos únicamente el progreso temporal de esta sala. El indicador
+      // evita que la carta ya ganada fuerce de nuevo la llegada al reentrar.
+      globalThis.sessionStorage.setItem(CLAVE_SESION, JSON.stringify({ reinicioVoluntario: true }))
+      reinicioEnCurso = true
+      alReiniciar()
+    } catch {
+      errorReinicio.hidden = false
+    }
+  }
+  botonReiniciar.addEventListener('click', reiniciarTravesia)
 
   function abrirFicha(punto = marcador) {
+    if (!informacion.hidden) ocultarInformacion(false)
     const id = punto.dataset.etapa
     if (estadoEtapas[id] === 'oculta' || partida === 'reproduciendo') return
     marcadorActivo = punto
     const etapa = etapas.find((dato) => dato.id === id)
     tituloFicha.textContent = etapa.nombre
+    cerrarFicha.setAttribute('aria-label', `Cerrar ficha de ${etapa.nombre}`)
     fechaFicha.textContent = etapa.fecha
     relatoFicha.textContent = etapa.relato
     if (id === 'palos') {
@@ -469,18 +596,55 @@ export function iniciarSala03(contenedor) {
     if (!contenidoCanarias.hidden) actualizarAprendizaje()
     contenidoAtlantico.hidden = id !== 'atlantico' || navegacionAtlantico.estado !== 'llegada'
     if (!contenidoAtlantico.hidden) actualizarDecision()
+    contenidoGuanahani.hidden = id !== 'guanahani' || navegacionGuanahani.estado !== 'llegada'
+    if (!contenidoGuanahani.hidden) actualizarRecompensaGuanahani()
+    // Solo los cuestionarios pendientes ocupan el centro del mapa. Una vez
+    // resueltos, la ficha vuelve a ser una consulta lateral normal.
+    preguntaModal = id === 'canarias' && !contenidoCanarias.hidden
+      && navegacionAtlantico.estado === 'pendiente' ? 'canarias'
+      : id === 'atlantico' && !contenidoAtlantico.hidden
+        && navegacionGuanahani.estado === 'pendiente' ? 'atlantico' : null
+    if (preguntaModal) {
+      ficha.classList.add('sala-03-ficha--aprendizaje')
+      marco.classList.add('sala-03-marco--aprendizaje')
+      ficha.setAttribute('role', 'dialog')
+      ficha.setAttribute('aria-modal', 'true')
+      ficha.setAttribute('aria-labelledby', 'sala-03-aprendizaje-titulo')
+      tituloAprendizaje.hidden = false
+      visor.inert = true
+      controlesMapa.inert = true
+    }
     ficha.hidden = false
     punto.setAttribute('aria-expanded', 'true')
     punto.classList.add('sala-03-marcador--activo')
     const botonSiguiente = id === 'canarias' && aprendizaje ? continuar
       : id === 'atlantico' && decisionAtlantico ? continuarGuanahani : null
-    if (botonSiguiente) {
+    if (preguntaModal && !botonSiguiente) tituloAprendizaje.focus()
+    else if (botonSiguiente) {
       botonSiguiente.scrollIntoView({ block: 'nearest' })
       botonSiguiente.focus({ preventScroll: true })
     } else cerrarFicha.focus()
   }
 
+  function actualizarRecompensaGuanahani() {
+    let obtenida = false
+    try { obtenida = obtenerDesbloqueadas().includes('colon') } catch {
+      estadoGuanahani.textContent = 'No se pudo leer la colección. Puedes intentar abrir el estuche; si falla el guardado, podrás reintentarlo.'
+    }
+    recompensaGuanahani.hidden = obtenida
+    albumGuanahani.hidden = !obtenida
+  }
+
   function ocultarFicha(devolverFoco = true) {
+    preguntaModal = null
+    ficha.classList.remove('sala-03-ficha--aprendizaje')
+    marco.classList.remove('sala-03-marco--aprendizaje')
+    ficha.removeAttribute('role')
+    ficha.removeAttribute('aria-modal')
+    ficha.setAttribute('aria-labelledby', 'sala-03-ficha-titulo')
+    tituloAprendizaje.hidden = true
+    visor.inert = false
+    controlesMapa.inert = false
     ficha.hidden = true
     embarcaciones.hidden = true
     expedicion.setAttribute('aria-expanded', 'false')
@@ -495,21 +659,35 @@ export function iniciarSala03(contenedor) {
   }
 
   function alEscape(evento) {
-    if (evento.key === 'Escape' && !ficha.hidden) {
+    if (ficha.hidden) return
+    if (evento.key === 'Tab' && preguntaModal) {
+      const opciones = preguntaModal === 'canarias' ? pregunta.querySelectorAll('button')
+        : decision.querySelectorAll('button')
+      const siguiente = preguntaModal === 'canarias' ? continuar : continuarGuanahani
+      const activos = [cerrarFicha, tituloAprendizaje, ...opciones, siguiente]
+        .filter((boton) => !boton.hidden && !boton.disabled)
+      const indice = activos.indexOf(globalThis.document?.activeElement)
+      if (indice === -1 || (evento.shiftKey && indice === 0)
+        || (!evento.shiftKey && indice === activos.length - 1)) {
+        evento.preventDefault()
+        activos[evento.shiftKey ? activos.length - 1 : 0].focus()
+      }
+    } else if (evento.key === 'Escape') {
       evento.preventDefault()
       ocultarFicha()
     }
   }
 
   function guardarEstado() {
-    if (partida !== 'completada' || restaurando) return
+    if (partida !== 'completada' || restaurando || reinicioEnCurso) return
     try {
       globalThis.sessionStorage?.setItem(CLAVE_SESION, JSON.stringify({
-        partida: true, navegacion: navegacion.estado, progreso: navegacion.progreso,
+        partida: true, reinicioVoluntario, navegacion: navegacion.estado, progreso: navegacion.progreso,
         videoVisto, aprendizaje, atlantico: navegacionAtlantico.estado,
         progresoAtlantico: navegacionAtlantico.progreso,
         videoAtlanticoVisto, decisionAtlantico,
-        guanahani: navegacionGuanahani.estado, progresoGuanahani: navegacionGuanahani.progreso,
+         guanahani: navegacionGuanahani.estado, progresoGuanahani: navegacionGuanahani.progreso,
+         videoGuanahaniVisto,
       }))
     } catch { /* Sin almacenamiento, el progreso sigue en memoria hasta salir. */ }
   }
@@ -713,8 +891,11 @@ export function iniciarSala03(contenedor) {
       guardarEstado()
       if (!restaurando) {
         if (!ficha.hidden) ocultarFicha(false)
-        abrirFicha(marcadorGuanahani)
-        tituloFicha.focus()
+        if (!videoGuanahaniVisto) reproductorGuanahani.iniciar()
+        else {
+          abrirFicha(marcadorGuanahani)
+          tituloFicha.focus()
+        }
       }
     },
   })
@@ -820,6 +1001,29 @@ export function iniciarSala03(contenedor) {
     },
   })
 
+  const reproductorGuanahani = crearReproduccionCanarias({
+    video: contenedor.querySelector('.sala-03-cine-guanahani video'),
+    videoUrl: videoGuanahani, capa: cineGuanahani,
+    reproducir: contenedor.querySelector('.sala-03-guanahani-reproducir'),
+    saltar: contenedor.querySelector('.sala-03-guanahani-saltar'),
+    aviso: contenedor.querySelector('.sala-03-guanahani-aviso'),
+    alCompletar() {
+      videoGuanahaniVisto = true
+      guardarEstado()
+      let obtenida = false
+      try { obtenida = obtenerDesbloqueadas().includes('colon') } catch { /* El estuche ofrecerá reintento de guardado. */ }
+      if (obtenida) {
+        if (!ficha.hidden) ocultarFicha(false)
+        abrirFicha(marcadorGuanahani)
+        tituloFicha.focus()
+      } else {
+        // El cambio de ruta limpia el reproductor antes de montar el estuche.
+        // El guardado de la carta sigue ocurriendo solo en el descubrimiento.
+        alAbrirEstuche()
+      }
+    },
+  })
+
   function iniciarPartida() {
     if (partida === 'reproduciendo') return
     ocultarFicha(false)
@@ -842,6 +1046,16 @@ export function iniciarSala03(contenedor) {
     ocultarFicha(false)
     reproductorAtlantico.iniciar()
   }
+  function repetirLlegadaGuanahani() {
+    if (navegacionGuanahani.estado !== 'llegada') return
+    ocultarFicha(false)
+    reproductorGuanahani.iniciar()
+  }
+  function reclamarColon() {
+    if (navegacionGuanahani.estado !== 'llegada') return
+    guardarEstado()
+    alAbrirEstuche()
+  }
 
   // Evitar la captura del visor al tocar el botón; el resto del plano sigue
   // recibiendo punteros para arrastre y pinza sin cambiar su geometría.
@@ -862,7 +1076,24 @@ export function iniciarSala03(contenedor) {
   repetirAtlantico.addEventListener('click', repetirTravesia)
   decision.addEventListener('click', responderDecision)
   continuarGuanahani.addEventListener('click', continuarHaciaGuanahani)
+  repetirGuanahani.addEventListener('click', repetirLlegadaGuanahani)
+  recompensaGuanahani.addEventListener('click', reclamarColon)
   ficha.addEventListener('keydown', alEscape)
+
+  // Si se abandonó durante el vídeo, no se inicia audio al reentrar:
+  // mostramos de inmediato la vía de recuperación sin repetir la travesía.
+  if (tramoGuanahaniGuardado === 'llegada' && !videoGuanahaniVisto) {
+    abrirFicha(marcadorGuanahani)
+    tituloFicha.focus()
+  } else if (aprendizaje && navegacion.estado === 'llegada'
+    && navegacionAtlantico.estado === 'pendiente') {
+    // Recuperar el siguiente paso visible incluso si la respuesta ya constaba
+    // como acertada antes de recargar, en lugar de dejarla en una ficha lateral.
+    abrirFicha(marcadorCanarias)
+  } else if (decisionAtlantico && navegacionAtlantico.estado === 'llegada'
+    && navegacionGuanahani.estado === 'pendiente') {
+    abrirFicha(marcadorAtlantico)
+  }
 
   return () => {
     guardarEstado()
@@ -872,7 +1103,15 @@ export function iniciarSala03(contenedor) {
     reproductor.limpiar()
     reproductorCanarias.limpiar()
     reproductorAtlantico.limpiar()
+    reproductorGuanahani.limpiar()
     observador.disconnect()
+    documento?.removeEventListener('fullscreenchange', actualizarPantalla)
+    if (documento?.fullscreenElement === superficieCompleta) {
+      documento.exitFullscreen?.().catch?.(() => {})
+    }
+    botonPantalla.removeEventListener('click', alternarPantalla)
+    botonInformacion.removeEventListener('click', alternarInformacion)
+    informacion.removeEventListener('keydown', teclasInformacion)
     visor.removeEventListener('pointerdown', alPulsar)
     visor.removeEventListener('pointermove', alMover)
     visor.removeEventListener('pointerup', alSoltar)
@@ -901,6 +1140,9 @@ export function iniciarSala03(contenedor) {
     repetirAtlantico.removeEventListener('click', repetirTravesia)
     decision.removeEventListener('click', responderDecision)
     continuarGuanahani.removeEventListener('click', continuarHaciaGuanahani)
+    repetirGuanahani.removeEventListener('click', repetirLlegadaGuanahani)
+    recompensaGuanahani.removeEventListener('click', reclamarColon)
     ficha.removeEventListener('keydown', alEscape)
+    botonReiniciar.removeEventListener('click', reiniciarTravesia)
   }
 }

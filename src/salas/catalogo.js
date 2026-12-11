@@ -32,6 +32,7 @@ export const salas = [
     imagen: 'sala-03',
     ruta: '#/prologo/sala-03',
     estadoInicial: 'descubierta',
+    recompensaAlCompletar: 'colon',
   },
   {
     id: 'sala-04',

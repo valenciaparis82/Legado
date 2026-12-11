@@ -89,7 +89,7 @@ function ficha(carta, coleccion = null) {
                 <span class="album-cara album-reverso">
                   <img src="${imagenes.reverso}" alt="" />
                     ${granCapitan ? reversoGranCapitan : quevedo ? reversoQuevedo : `<span class="album-reverso-texto" aria-hidden="true">
-                     <span class="album-reverso-identidad"><span>${carta.cargo}</span><span>Reinado: ${carta.reinado}</span></span>
+                      <span class="album-reverso-identidad"><span>${carta.cargo}</span>${carta.reinado ? `<span>Reinado: ${carta.reinado}</span>` : ''}</span>
                      <span class="album-reverso-descripcion">${carta.descripcion}</span>
                      <span class="album-reverso-hitos">${carta.hitos.map((hito) => `<span>${hito}</span>`).join('')}</span>
                       ${carta.id === 'isabel-i' ? `<span class="album-reverso-pie">LEGADO · ${carta.rareza.toLocaleUpperCase('es')}</span>` : ''}
@@ -101,8 +101,9 @@ function ficha(carta, coleccion = null) {
           <p class="album-ayuda">Pulsa la carta para contemplar la otra cara.</p>
         </div>
         <div class="album-ficha">
-            <h1 id="album-ficha-titulo" tabindex="-1" aria-label="${granCapitan ? `${carta.nombre} · ${carta.fechas} · ${carta.rareza}` : quevedo ? `${carta.nombre} · ${carta.subtitulo} · ${carta.fechas} · ${carta.rareza} · ${carta.categoria}` : carta.id === 'isabel-i' ? `${carta.nombre} · 1451–1504 · Reina de Castilla` : `${carta.nombre} · ${carta.nombreHistorico} · ${carta.categoria}`}">${granCapitan ? 'EL GRAN CAPITÁN · 1453–1515 · MÍTICA' : quevedo ? 'FRANCISCO DE QUEVEDO · 1580–1645 · ÉPICA' : carta.id === 'isabel-i' ? 'ISABEL I · 1451–1504 · REINA DE CASTILLA' : 'BOABDIL · MUHAMMAD XII'}</h1>
-             <div class="album-biografia-lectura" role="region" aria-label="Biografía de ${carta.nombre}, páginas">
+             <h1 id="album-ficha-titulo" tabindex="-1" aria-label="${granCapitan ? `${carta.nombre} · ${carta.fechas} · ${carta.rareza}` : quevedo ? `${carta.nombre} · ${carta.subtitulo} · ${carta.fechas} · ${carta.rareza} · ${carta.categoria}` : carta.id === 'isabel-i' ? `${carta.nombre} · 1451–1504 · Reina de Castilla` : carta.id === 'colon' ? `${carta.nombre} · ${carta.rareza} · ${carta.categoria}` : `${carta.nombre} · ${carta.nombreHistorico} · ${carta.categoria}`}">${granCapitan ? 'EL GRAN CAPITÁN · 1453–1515 · MÍTICA' : quevedo ? 'FRANCISCO DE QUEVEDO · 1580–1645 · ÉPICA' : carta.id === 'isabel-i' ? 'ISABEL I · 1451–1504 · REINA DE CASTILLA' : carta.id === 'colon' ? 'CRISTÓBAL COLÓN · ÉPICA' : 'BOABDIL · MUHAMMAD XII'}</h1>
+             ${carta.id === 'colon' ? `<p>${carta.cargo}. ${carta.descripcion}</p><p>Biografía próximamente</p><p class="album-ayuda">Carta: recreación artística generada mediante IA; no es documentación visual de 1492.</p>` : `
+              <div class="album-biografia-lectura" role="region" aria-label="Biografía de ${carta.nombre}, páginas">
              <div class="album-biografia-contenido" tabindex="-1"></div>
            </div>
           <nav class="album-biografia-navegacion" aria-label="Páginas de la biografía">
@@ -110,7 +111,8 @@ function ficha(carta, coleccion = null) {
             <span class="album-pagina-estado" role="status" aria-live="polite">Preparando lectura…</span>
             <button class="album-pagina-siguiente" type="button" disabled>Siguiente</button>
            </nav>
-            <div class="album-biografia-medidor" aria-hidden="true"></div>
+             <div class="album-biografia-medidor" aria-hidden="true"></div>
+             `}
         </div>
       </section>
       ${plantillaAudiencia(carta)}
@@ -179,7 +181,8 @@ export function iniciarAlbum(raiz) {
     girando = true
     const invertida = carta.classList.toggle('invertida')
     carta.setAttribute('aria-pressed', String(invertida))
-     carta.setAttribute('aria-label', `Girar la carta de ${nombre} para ver el ${invertida ? 'anverso' : 'reverso'}${invertida && carta.dataset.id === 'gran-capitan' ? `. Reverso: ${reversoGranCapitanAccesible}` : invertida && carta.dataset.id === 'quevedo' ? `. Reverso: ${reversoQuevedoAccesible}` : ''}`)
+    const cartaColon = cartas.find((item) => item.id === carta.dataset.id && item.id === 'colon')
+    carta.setAttribute('aria-label', `Girar la carta de ${nombre} para ver el ${invertida ? 'anverso' : 'reverso'}${invertida && carta.dataset.id === 'gran-capitan' ? `. Reverso: ${reversoGranCapitanAccesible}` : invertida && carta.dataset.id === 'quevedo' ? `. Reverso: ${reversoQuevedoAccesible}` : invertida && cartaColon ? `. Reverso: ${cartaColon.cargo}. ${cartaColon.descripcion} ${cartaColon.hitos.join('. ')}. Recreación artística generada mediante IA.` : ''}`)
     if (movimientoReducido.matches) girando = false
     else respaldo = setTimeout(() => { girando = false }, 850)
   })

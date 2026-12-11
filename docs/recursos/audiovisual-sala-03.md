@@ -1,5 +1,9 @@
 # Sala 03 — Secuencia audiovisual de salida de Palos
 
+## Llegada a Guanahaní — fase 3F (2026-12-11)
+
+Recursos aportados por el propietario, sin editar: `images/sala-03/videos/LEGADO_guanahani_1492.mp4` (24.117.296 bytes), `images/cartas/colon/anverso.png` (PNG RGB, 1024 × 1536 px; 3.536.423 bytes) y `images/cartas/colon/reverso.png` (PNG RGBA, 1024 × 1536 px; 3.478.388 bytes). El propietario declara que las imágenes de las cartas se generaron mediante IA y que el audiovisual se compone de escenas generadas con IA, locución mediante **ElevenLabs** y montaje final en **Shotcut**. Son **recreaciones artísticas**, no documentación visual de 1492. No se presupone que Hailuo AI haya intervenido en esta secuencia: el propietario no ha atribuido a esa herramienta las escenas de Guanahaní. Derechos/licencia, herramienta concreta de generación de las imágenes y escenas, transcripción/subtítulos y cotejo auditivo siguen pendientes de confirmación. El contenedor fue identificado como MP4 con `file`; `ffprobe` no está disponible, de modo que no se ha verificado aquí la duración, los códecs ni el número de pistas. El código reproduce su audio incorporado a velocidad normal, sin audio separado.
+
 Registro: 2026-12-11. Recursos aportados por el propietario; permanecen intactos.
 
 | Recurso | Procedencia declarada | Datos técnicos comprobados |

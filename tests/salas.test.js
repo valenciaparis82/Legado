@@ -35,9 +35,18 @@ test('las dos salas iniciales están descubiertas, son visitables y tienen recom
   ])
   assert.equal(salas[2].ruta, '#/prologo/sala-03')
   assert.equal(salas[2].estadoInicial, 'descubierta')
-  assert.equal(salas[2].recompensaAlCompletar, undefined)
+  assert.equal(salas[2].recompensaAlCompletar, 'colon')
   assert.ok(salas.slice(3).every(({ disponible, ruta, recompensaAlCompletar }) =>
     disponible === false && ruta === undefined && recompensaAlCompletar === undefined))
+})
+
+test('Sala 03 solo figura completada cuando se guarda Colón', () => {
+  const almacen = almacenamiento()
+  assert.equal(estadoDeSala(salas[2], almacen), 'descubierta')
+  guardarEstadoSala('sala-03', 'completada', almacen)
+  assert.equal(estadoDeSala(salas[2], almacen), 'descubierta')
+  almacen.setItem('legado:coleccion:v1', '["colon"]')
+  assert.equal(estadoDeSala(salas[2], almacen), 'completada')
 })
 
 test('Sala 02 se completa solo por Boabdil sin escritura de progreso paralelo', () => {
