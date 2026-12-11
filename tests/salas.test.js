@@ -24,12 +24,20 @@ test('las dos salas iniciales están descubiertas, son visitables y tienen recom
   assert.equal(salas[0].recompensaAlCompletar, 'isabel-i')
   assert.equal(salas[1].recompensaAlCompletar, 'boabdil')
   assert.equal(salas[1].ruta, '#/prologo/sala-02')
-  assert.deepEqual(salas.slice(2).map(({ numero, titulo, subtitulo, disponible, ruta, recompensaAlCompletar }) =>
-    [numero, titulo, subtitulo, disponible, ruta, recompensaAlCompletar]), [
-    ['SALA 03', 'Colón', '1492', false, undefined, undefined],
-    ['SALA 04', 'Cervantes', '1605', false, undefined, undefined],
-    ['SALA 05', 'Cartagena de Indias', '1741', false, undefined, undefined],
+  assert.deepEqual(salas.map(({ numero, titulo, subtitulo, anio, imagen }) =>
+    [numero, titulo, subtitulo, anio, imagen]), [
+    ['SALA 01', 'Dos coronas, un destino', 'Una unión dinástica que transformó la historia.', '1479', 'sala-01'],
+    ['SALA 02', 'Granada, el fin de una era', 'El último capítulo del reino nazarí.', '1492', 'sala-02'],
+    ['SALA 03', 'Rumbo a lo desconocido', 'El viaje de Colón que conectó dos mundos.', '1492', 'sala-03'],
+    ['SALA 04', 'La primera vuelta al mundo', 'La expedición que completó la circunnavegación del planeta.', '1522', 'sala-04'],
+    ['SALA 05', 'El ingenio de Cervantes', 'La obra que cambió la literatura para siempre.', '1605', 'sala-05'],
+    ['SALA 06', 'Cartagena, la ciudad inexpugnable', 'Blas de Lezo frente al asedio británico.', '1741', 'sala-06'],
   ])
+  assert.equal(salas[2].ruta, '#/prologo/sala-03')
+  assert.equal(salas[2].estadoInicial, 'descubierta')
+  assert.equal(salas[2].recompensaAlCompletar, undefined)
+  assert.ok(salas.slice(3).every(({ disponible, ruta, recompensaAlCompletar }) =>
+    disponible === false && ruta === undefined && recompensaAlCompletar === undefined))
 })
 
 test('Sala 02 se completa solo por Boabdil sin escritura de progreso paralelo', () => {

@@ -48,7 +48,7 @@ test('cuatro portadas enlazan solo a álbumes; Cartagena se anuncia solo como sa
     assert.equal((html.match(/class="colecciones-ilustracion"/g) ?? []).length, 4)
     for (const { id } of colecciones) {
       assert.match(html, new RegExp(`href="#/colecciones/${id}"`))
-      assert.match(html, new RegExp(`src="[^"]*${id}\\.png"`))
+      assert.match(html, new RegExp(`src="[^"]*${id}\\.webp"`))
     }
     assert.equal((html.match(/width="1672" height="941"/g) ?? []).length, 4)
     assert.doesNotMatch(html, /href="[^"]*blas|href="#\/prologo\/sala-03"|href="#\/album\?carta=/)

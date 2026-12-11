@@ -1,7 +1,8 @@
 import './style.css'
-import ilustracion from '../images/Mapa náutico y galeón al atardecer.png'
+import ilustracion from '../images/portada/portada-legado.webp'
 import { crearSala01, iniciarSala01 } from './prologo/escena-01.js'
 import { crearSala02, iniciarSala02 } from './prologo/escena-02.js'
+import { crearSala03, iniciarSala03 } from './sala-03/sala-03.js'
 import { crearAlbum, iniciarAlbum } from './album/album.js'
 import { crearEstuche, iniciarEstuche } from './estuche/estuche.js'
 import { concluirYGuardar } from './prologo/recompensa.js'
@@ -106,6 +107,7 @@ function reclamarBoabdil() {
 function mostrarVista() {
   const esSala = window.location.hash === '#/prologo/sala-01'
   const esSala02 = window.location.hash === '#/prologo/sala-02'
+  const esSala03 = window.location.hash === '#/prologo/sala-03'
   // Las rutas antiguas abren el mismo explorador, sin pantalla intermedia.
   const rutaSalas = window.location.hash === '#/salas'
     || window.location.hash === '#/recorridos'
@@ -146,6 +148,7 @@ function mostrarVista() {
   if (!rutaRecompensa) ceremoniaEnCurso = false
   document.title = esSala ? 'Sala 01 · Dos coronas, un destino — LEGADO'
     : esSala02 ? 'Sala 02 · La conquista de Granada — LEGADO'
+    : esSala03 ? 'Sala 03 · Rumbo a lo desconocido — LEGADO'
     : rutaSalas ? 'Las salas de la historia — LEGADO'
     : rutaColecciones ? 'Colecciones temáticas — LEGADO'
     : coleccion ? `${coleccion.titulo} · Álbum — LEGADO`
@@ -153,8 +156,9 @@ function mostrarVista() {
        : rutaRecompensa ? `${idRecompensa === 'isabel-i' ? 'Primer legado · Isabel I' : 'Legado épico · Boabdil'} — LEGADO` : 'LEGADO'
   document.body.classList.toggle('en-prologo', esSala)
   document.body.classList.toggle('en-sala-02', esSala02)
+  document.body.classList.toggle('en-sala-03', esSala03)
   document.body.classList.toggle('en-album', Boolean(rutaAlbum || coleccion))
-  app.innerHTML = esSala ? crearSala01() : esSala02 ? crearSala02() : rutaSalas ? crearExplorador() : rutaColecciones ? crearColecciones() : coleccion ? crearAlbum('', coleccion.id) : rutaAlbum ? crearAlbum(idAlbum, desdeAlbum)
+  app.innerHTML = esSala ? crearSala01() : esSala02 ? crearSala02() : esSala03 ? crearSala03() : rutaSalas ? crearExplorador() : rutaColecciones ? crearColecciones() : coleccion ? crearAlbum('', coleccion.id) : rutaAlbum ? crearAlbum(idAlbum, desdeAlbum)
     : rutaRecompensa ? `<div class="recompensa-publica"><main class="prueba">
       <header class="prueba-cabecera">
         <p class="prueba-marca">LEGADO</p>
@@ -167,6 +171,7 @@ function mostrarVista() {
   // Sala 02 devuelve el controlador del reproductor, no una función de limpieza.
   // El audio se pausa arriba y sus escuchas quedan en el DOM que se desmonta.
   if (esSala02) iniciarSala02(app, reclamarBoabdil)
+  if (esSala03) limpiarSala = iniciarSala03(app)
   if (rutaAlbum || coleccion) limpiarAlbum = iniciarAlbum(app)
   if (rutaRecompensa) limpiarEstuche = iniciarEstuche(app, {
     id: idRecompensa, alAlbum: (id) => {

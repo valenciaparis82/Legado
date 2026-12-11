@@ -20,7 +20,7 @@ Presentar LEGADO de forma comprensible a quien visita la web por primera vez y m
 
 1. **Cabecera:** marca «LEGADO» y opciones «Inicio», «Explorar» y «Mi álbum».
 2. **Panel principal:** etiqueta introductoria «Un viaje a través del tiempo»; título «La historia merece ser recordada»; descripción «Descubre la historia, conoce a sus protagonistas y comienza tu colección.»; acción visual principal «Comenzar mi viaje», con su flecha como parte visual de la misma acción.
-3. **Panel ilustrado:** en escritorio, mostrar el título, la descripción y la acción sobre la zona izquierda de un panel horizontal con borde fino y esquinas redondeadas, siguiendo la captura. La ilustración `images/Mapa náutico y galeón al atardecer.png` ocupa visualmente el panel y conserva su condición de recurso independiente; puede recortarse dentro del panel para ajustarse a la composición. Aplicar un oscurecimiento local detrás del texto si hace falta para garantizar la lectura. No usar la captura como fondo ni generar o sustituir la ilustración.
+3. **Panel ilustrado:** en escritorio, mostrar el título, la descripción y la acción sobre la zona izquierda de un panel horizontal con borde fino y esquinas redondeadas, siguiendo la captura. La ilustración `images/portada/portada-legado.webp` ocupa visualmente el panel y conserva su condición de recurso independiente; puede recortarse dentro del panel para ajustarse a la composición. Aplicar un oscurecimiento local detrás del texto si hace falta para garantizar la lectura. No usar la captura como fondo ni generar o sustituir la ilustración.
 4. **Icono circular inferior derecho:** decorativo y sin interacción.
 5. **Cierre de portada (revisión aprobada el 2026-11-21):** footer de inspiración museística, separado unos 40 px del hero, con fondo azul marino, línea superior dorada, pequeño motivo heráldico ⚜, marca LEGADO centrada y los textos «El pasado nos explica. Su legado nos pertenece» y «Un museo digital interactivo dedicado a descubrir los personajes, acontecimientos y aportaciones que marcaron nuestra historia». Tres conceptos con iconos lineales decorativos —Historia, Conocimiento y Colección—, seguidos de «© 2026 LEGADO · Proyecto académico» y «Diseño y Tecnologías Creativas». Altura orientativa de 180–220 px en escritorio, flexible en móvil. No hay botones ni navegación nuevos.
 
@@ -59,7 +59,7 @@ El footer se muestra después del hero; sus conceptos y línea inferior se distr
 ## Referencias, recursos y contenido
 
 - **Referencia visual:** captura facilitada fuera del proyecto por el propietario. Sirve para aproximar la cabecera, el panel, la paleta azul marino, crema y dorado, y la jerarquía de texto; no es la ilustración definitiva ni una captura que se incorpore a la web.
-- **Ilustración aprobada para esta primera fase:** `images/Mapa náutico y galeón al atardecer.png`. Fue creada con IA mediante ChatGPT por el propietario: **recreación artística generada con IA, no fuente histórica**. Se conservará como archivo independiente de la interfaz, aunque en escritorio su visualización dentro del panel pueda recortarse. Sus detalles históricos representados no se considerarán hechos verificados; no generar ni sustituir imágenes automáticamente.
+- **Ilustración aprobada para esta primera fase:** `images/portada/portada-legado.png`, con copia optimizada `images/portada/portada-legado.webp` utilizada en la aplicación. Fue creada con IA mediante ChatGPT por el propietario: **recreación artística generada con IA, no fuente histórica**. Se conservará como archivo independiente de la interfaz, aunque en escritorio su visualización dentro del panel pueda recortarse. Sus detalles históricos representados no se considerarán hechos verificados; no generar ni sustituir ilustraciones automáticamente.
 - **Tipografía provisional aprobada:** usar una serif disponible en el sistema, como Georgia con alternativas serif, para acercarse a la captura sin instalar fuentes. La elección de una tipografía definitiva queda pendiente.
 - **Textos:** se conservan provisionalmente los textos de la referencia enumerados en esta especificación. No añadir hechos, fechas o afirmaciones históricas sin verificación.
 
@@ -68,7 +68,7 @@ El footer se muestra después del hero; sus conceptos y línea inferior se distr
 - El propietario dirige y aprueba la identidad visual; la captura orienta la estructura de la portada.
 - Se elimina la etiqueta histórica inferior por indicación expresa del propietario.
 - La ilustración se mantiene separada de los elementos de interfaz para facilitar su uso y eventual sustitución sin convertir la captura de referencia en interfaz.
-- Para esta primera fase se aprueba la ilustración aportada en `images/Mapa náutico y galeón al atardecer.png`, integrada en un panel con el texto superpuesto en escritorio; sigue siendo una recreación artística generada con IA mediante ChatGPT y no la ilustración de la captura.
+- Para esta primera fase se aprueba la ilustración aportada y conservada como `images/portada/portada-legado.png` (versión WebP para la web), integrada en un panel con el texto superpuesto en escritorio; sigue siendo una recreación artística generada con IA mediante ChatGPT y no la ilustración de la captura.
 - En la primera fase, las secciones y el prólogo aún no disponibles se identificaban como futuros; en v0.2.0 se habilita solo la entrada a Sala 01.
 - En móvil, texto y acción preceden a la ilustración completa para preservar la comprensión de la pantalla; las opciones de navegación permanecen visibles sin un menú nuevo.
 - Se usa provisionalmente una serif del sistema y colores próximos a la captura para respetar el diseño indicado sin añadir dependencias.
@@ -86,7 +86,7 @@ Estos pendientes no autorizan a inventar imágenes, pantallas o comportamientos.
 
 - La portada respeta la estructura aprobada y reproduce sus textos sin añadir la etiqueta histórica eliminada ni el texto explicativo del esquema.
 - La interfaz está construida con elementos HTML/CSS reales, no con la captura como fondo.
-- La cabecera y el panel tienen una jerarquía y colores próximos a la captura; el texto y la acción aparecen sobre la ilustración dentro del panel en escritorio. `images/Mapa náutico y galeón al atardecer.png` sigue siendo una imagen independiente y decorativa, documentada como recreación artística generada con IA mediante ChatGPT; la captura no se usa como fondo de la interfaz.
+- La cabecera y el panel tienen una jerarquía y colores próximos a la captura; el texto y la acción aparecen sobre la ilustración dentro del panel en escritorio. `images/portada/portada-legado.webp` sigue siendo una imagen independiente y decorativa, documentada como recreación artística generada con IA mediante ChatGPT; la captura no se usa como fondo de la interfaz.
 - «Explorar» sigue identificada como futura. «Mi álbum» enlaza al álbum real, esté Isabel bloqueada o desbloqueada.
 - En v0.2.0 «Comenzar mi viaje» abre la Sala 01 sin cambiar la composición visual de la portada.
 - Flecha e icono circular carecen de interacción independiente.

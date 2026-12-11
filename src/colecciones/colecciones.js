@@ -2,9 +2,9 @@ import './colecciones.css'
 import { colecciones } from './catalogo.js'
 import { crearNavegacion } from '../navegacion.js'
 
-// Vite convierte las rutas de los PNG aportados en URL válidas también para el build.
+// Vite convierte las rutas de las copias WebP en URL válidas también para el build.
 // El ID relaciona cada colección con su recurso sin duplicar rutas en el catálogo.
-const ilustraciones = import.meta.glob('../../images/colecciones/*.png', {
+const ilustraciones = import.meta.glob('../../images/colecciones/*.webp', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -33,7 +33,7 @@ export function crearColecciones() {
         </div>
         <div class="colecciones-lista">
           ${colecciones.map((coleccion, indice) => {
-            const imagen = ilustraciones[`../../images/colecciones/${coleccion.id}.png`]
+            const imagen = ilustraciones[`../../images/colecciones/${coleccion.id}.webp`]
             return `
             <section class="colecciones-area" aria-labelledby="coleccion-${coleccion.id}">
               <div class="colecciones-texto">

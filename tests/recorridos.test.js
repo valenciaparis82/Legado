@@ -4,38 +4,63 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { salas } from '../src/salas/catalogo.js'
 
-test('dos salas disponibles y tres anuncios sin enlaces ni imágenes ficticias', async () => {
+test('tres salas disponibles y tres anuncios con sus seis portadas', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   try {
     const { crearExplorador } = await vite.ssrLoadModule('/src/salas/explorador.js')
     const datos = new Map()
     const almacen = { getItem: (clave) => datos.get(clave) ?? null }
     const explorador = crearExplorador(almacen)
-    assert.equal((explorador.match(/class="explorador-sala"/g) ?? []).length, 2)
+    assert.equal((explorador.match(/class="explorador-sala"/g) ?? []).length, 3)
     assert.equal((explorador.match(/class="explorador-sala explorador-sala--preparacion"/g) ?? []).length, 3)
     assert.match(explorador, /<h1 id="titulo-explorador" tabindex="-1">Las salas de la historia<\/h1>/)
     assert.doesNotMatch(explorador, /Volver a recorridos|href="#\/recorridos(?:\/monarquia-hispanica)?"/)
     assert.match(explorador, /href="#\/salas" aria-current="page">Salas/)
     assert.equal((explorador.match(/aria-current="page"/g) ?? []).length, 1)
-    for (const sala of salas.slice(0, 2)) {
+    for (const sala of salas.slice(0, 3)) {
       assert.ok(explorador.includes(`href="${sala.ruta}"`))
       assert.ok(explorador.includes(`class="explorador-sala-titulo">${sala.titulo}`))
     }
-    assert.equal((explorador.match(/<img src="[^"]+" alt="" \/>/g) ?? []).length, 2)
+    assert.equal((explorador.match(/<img src="[^"]+" alt="" \/>/g) ?? []).length, 6)
     assert.equal((explorador.match(/>Próximamente<\/span>/g) ?? []).length, 3)
-    for (const [titulo, anio] of [['Colón', '1492'], ['Cervantes', '1605'], ['Cartagena de Indias', '1741']]) {
-      assert.match(explorador, new RegExp(`class="explorador-sala-titulo">${titulo}</span>[\\s\\S]*?class="explorador-sala-subtitulo">${anio}`))
+    for (const sala of salas) {
+      assert.match(explorador, new RegExp(`class="explorador-sala-imagen explorador-sala-imagen--${sala.id}"`))
     }
-    assert.doesNotMatch(explorador, /href="#\/prologo\/sala-0[345]"|src="undefined"|href="undefined"/)
-    assert.equal((explorador.match(/>Descubierta<\/span>/g) ?? []).length, 2)
+    const imagenes = [...explorador.matchAll(/<img src="([^"]+)" alt="" \/>/g)]
+      .map(([, ruta]) => ruta)
+    assert.equal(new Set(imagenes).size, 6)
+    for (const [indice, nombre] of [
+      'sala-01-reyes-catolicos', 'sala-02-boabdil', 'sala-03-colon',
+      'sala-04-elcano', 'sala-05-cervantes', 'sala-06-blas-de-lezo',
+    ].entries()) {
+      assert.match(imagenes[indice], new RegExp(`${nombre}\\.webp`))
+    }
+    for (const sala of salas) {
+      assert.match(explorador, new RegExp(`class="explorador-sala-titulo">${sala.titulo}</span>[\\s\\S]*?class="explorador-sala-subtitulo">${sala.subtitulo}</span>[\\s\\S]*?class="explorador-sala-anio">${sala.anio}</span>`))
+    }
+    assert.doesNotMatch(explorador, /href="#\/prologo\/sala-0[456]"|src="undefined"|href="undefined"/)
+    assert.equal((explorador.match(/>Descubierta<\/span>/g) ?? []).length, 3)
     assert.equal((explorador.match(/>Completada<\/span>/g) ?? []).length, 0)
     datos.set('legado:coleccion:v1', '["isabel-i"]')
     const repetido = crearExplorador(almacen)
     assert.equal((repetido.match(/>Completada<\/span>/g) ?? []).length, 1)
-    assert.equal((repetido.match(/>Descubierta<\/span>/g) ?? []).length, 1)
+    assert.equal((repetido.match(/>Descubierta<\/span>/g) ?? []).length, 2)
   } finally {
     await vite.close()
   }
+})
+
+test('las portadas conservan recorte proporcional, degradado y columnas responsive', () => {
+  const estilo = readFileSync(new URL('../src/salas/explorador.css', import.meta.url), 'utf8')
+  assert.match(estilo, /grid-template-columns: repeat\(3, minmax\(0, 22rem\)\)/)
+  assert.match(estilo, /@media \(max-width: 1050px\)[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 22rem\)\)/)
+  assert.match(estilo, /@media \(max-width: 760px\)[\s\S]*grid-template-columns: minmax\(0, 28rem\)/)
+  assert.match(estilo, /object-fit: cover/)
+  for (const [numero, posicion] of [[1, 6], [2, 8], [3, 12], [4, 10], [5, 4], [6, 0]]) {
+    assert.match(estilo, new RegExp(`\\.explorador-sala-imagen--sala-0${numero} img \\{ object-position: 50% ${posicion}%; \\}`))
+  }
+  assert.match(estilo, /\.explorador-sala-imagen::after[\s\S]*linear-gradient/)
+  assert.doesNotMatch(estilo, /\.explorador-sala--preparacion \.explorador-sala-contenido\s*\{[\s\S]*?background:/)
 })
 
 test('Inicio conserva el prólogo y las tres rutas de salas muestran el mismo explorador', () => {

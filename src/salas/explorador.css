@@ -114,6 +114,14 @@
   object-fit: cover;
   object-position: center;
 }
+/* Cada pintura tiene el rostro a distinta altura: el recorte conserva la
+   proporción, pero prioriza su zona superior también en tarjetas móviles. */
+.explorador-sala-imagen--sala-01 img { object-position: 50% 6%; }
+.explorador-sala-imagen--sala-02 img { object-position: 50% 8%; }
+.explorador-sala-imagen--sala-03 img { object-position: 50% 12%; }
+.explorador-sala-imagen--sala-04 img { object-position: 50% 10%; }
+.explorador-sala-imagen--sala-05 img { object-position: 50% 4%; }
+.explorador-sala-imagen--sala-06 img { object-position: 50% 0%; }
 .explorador-sala-contenido {
   display: grid;
   align-content: end;
@@ -146,6 +154,12 @@
   color: #e6d8bf;
   font-size: 1rem;
 }
+.explorador-sala-anio {
+  margin-top: 0.5rem;
+  color: #ecd09a;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
 .explorador-sala-accion,
 .explorador-sala-aviso {
   margin-top: 1.4rem;
@@ -162,9 +176,6 @@
 }
 .explorador-sala img { transition: transform 500ms ease; }
 .explorador-sala--preparacion { border-color: #927a56; }
-.explorador-sala--preparacion .explorador-sala-contenido {
-  background: linear-gradient(145deg, #102b3b, #061725);
-}
 .explorador-sala--preparacion img { filter: saturate(0.72) brightness(0.82); }
 .explorador-error {
   grid-column: 1 / -1;

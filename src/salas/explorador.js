@@ -1,11 +1,23 @@
 import './explorador.css'
-import reyes from '../../images/prologo/escena-01/prologo-01-reyes-catolicos.png'
-import granada from '../../images/sala-02/granada-1491.png'
+import portada01 from '../../images/portadas-salas/sala-01-reyes-catolicos.webp'
+import portada02 from '../../images/portadas-salas/sala-02-boabdil.webp'
+import portada03 from '../../images/portadas-salas/sala-03-colon.webp'
+import portada04 from '../../images/portadas-salas/sala-04-elcano.webp'
+import portada05 from '../../images/portadas-salas/sala-05-cervantes.webp'
+import portada06 from '../../images/portadas-salas/sala-06-blas-de-lezo.webp'
 import { salas } from './catalogo.js'
 import { estadoDeSala } from './progreso.js'
 import { crearNavegacion } from '../navegacion.js'
 
-const imagenes = { reyes, granada }
+// Vite resuelve estas importaciones tanto en desarrollo como en el build publicado.
+const imagenes = {
+  'sala-01': portada01,
+  'sala-02': portada02,
+  'sala-03': portada03,
+  'sala-04': portada04,
+  'sala-05': portada05,
+  'sala-06': portada06,
+}
 
 const etiquetasEstado = {
   bloqueada: 'Bloqueada',
@@ -15,14 +27,15 @@ const etiquetasEstado = {
 
 function tarjetaSala(sala, estado) {
   const contenido = `
-    ${sala.imagen ? `<span class="explorador-sala-imagen">
+    <span class="explorador-sala-imagen explorador-sala-imagen--${sala.id}">
       <img src="${imagenes[sala.imagen]}" alt="" />
-    </span>` : ''}
+    </span>
     <span class="explorador-sala-contenido">
       <span class="explorador-sala-numero">${sala.numero}</span>
       ${sala.disponible === false ? '' : `<span class="explorador-sala-estado explorador-sala-estado--${estado}">${etiquetasEstado[estado]}</span>`}
       <span class="explorador-sala-titulo">${sala.titulo}</span>
       <span class="explorador-sala-subtitulo">${sala.subtitulo}</span>
+      <span class="explorador-sala-anio">${sala.anio}</span>
       ${sala.disponible === false
         ? '<span class="explorador-sala-aviso">Próximamente</span>'
         : '<span class="explorador-sala-accion">Entrar en la sala <span aria-hidden="true">→</span></span>'}
