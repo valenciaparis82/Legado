@@ -10,6 +10,13 @@ const identificaciones = {
 }
 
 export function plantillaAudiencia(carta, disponible = audienciaDisponible(carta.id)) {
+  // Colón aún no tiene personaje en el servicio: el control queda preparado,
+  // pero nunca abre un diálogo ni crea una sesión de conversación.
+  if (carta.id === 'colon') return `
+    <div class="audiencia-acceso audiencia-acceso-colon">
+      <button class="audiencia-pendiente" type="button" disabled>Solicitar audiencia</button>
+      <span>Próximamente</span>
+    </div>`
   if (!disponible) return `
     <div class="audiencia-acceso">
       <p class="audiencia-proximamente">La audiencia histórica estará disponible próximamente</p>
@@ -26,22 +33,21 @@ export function plantillaAudiencia(carta, disponible = audienciaDisponible(carta
             <p class="audiencia-sobretitulo">LEGADO · AUDIENCIA HISTÓRICA</p>
             <h2 id="audiencia-titulo">Conversación con ${carta.nombre}</h2>
           </div>
-          <button class="audiencia-ocultar" type="button" aria-label="Ocultar audiencia">Cerrar</button>
+          <button class="audiencia-finalizar" type="button">Finalizar audiencia</button>
         </header>
+        <p class="audiencia-transparencia">Personaje simulado mediante IA</p>
         <div class="audiencia-cuerpo">
           <aside class="audiencia-personaje" aria-label="${identificaciones[carta.id]}">
             <img src="${imagenesCartas[carta.id].anverso}" alt="Carta de ${carta.nombre}; recreación artística" />
             <p>${identificaciones[carta.id]}</p>
           </aside>
           <section class="audiencia-conversacion" aria-label="Audiencia con ${carta.nombre}">
-            <p class="audiencia-aviso">Conversación con una recreación histórica mediante inteligencia artificial. Las respuestas pueden contener errores o licencias narrativas.</p>
             <div class="audiencia-historial" role="log" aria-label="Mensajes de la audiencia" aria-live="off"></div>
             <div class="audiencia-pie">
               <p class="audiencia-estado" role="status" aria-live="polite"></p>
               <div class="audiencia-acciones">
                 <button class="audiencia-reintentar" type="button" hidden>Reintentar conexión</button>
                 <button class="audiencia-nueva" type="button" hidden>Iniciar nueva audiencia</button>
-                <button class="audiencia-finalizar" type="button">Finalizar audiencia</button>
               </div>
               <form class="audiencia-formulario">
                 <label for="audiencia-pregunta">Tu pregunta</label>
@@ -87,6 +93,8 @@ export function iniciarAudiencia(raiz, carta) {
   const nueva = dialogo.querySelector('.audiencia-nueva')
   const finalizar = dialogo.querySelector('.audiencia-finalizar')
   let activo = true
+  let cerrando = false
+  let cierrePendiente = null
   let anunciados = 0
   let historialPreparado = false
   let sesionAnterior = null
@@ -131,24 +139,54 @@ export function iniciarAudiencia(raiz, carta) {
     const bloqueada = sesion.ocupado || !sesion.uuid || sesion.caducada || sesion.incierta
     pregunta.disabled = bloqueada
     enviar.disabled = bloqueada
-    finalizar.disabled = sesion.ocupado || !sesion.uuid
+    // Salir siempre es posible, también durante una espera o sin conexión.
     reintentar.hidden = Boolean(sesion.uuid || sesion.ocupado || sesion.caducada || sesion.finalizada)
     nueva.hidden = Boolean(sesion.uuid || sesion.ocupado || (!sesion.finalizada && !sesion.caducada))
   }
 
-  function ocultar() {
-    if (dialogo.open) dialogo.close()
+  function ajustarVista() {
+    if (!window.visualViewport) return
+    dialogo.style.setProperty('--audiencia-alto-visible', `${window.visualViewport.height}px`)
+    dialogo.style.setProperty('--audiencia-desplazamiento', `${window.visualViewport.offsetTop}px`)
+    dialogo.classList.toggle('teclado-visible', window.visualViewport.height < window.innerHeight * 0.8)
+  }
+  window.visualViewport?.addEventListener('resize', ajustarVista)
+  window.visualViewport?.addEventListener('scroll', ajustarVista)
+
+  function salir() {
+    if (cerrando || !dialogo.open) return
+    cerrando = true
+    dialogo.close()
+    // El servicio no ofrece cancelación segura de una petición ya enviada:
+    // esperamos el turno activo y enviamos un único cierre al terminar.
+    const sesion = sesionesAudiencia.obtener(carta.id)
+    cierrePendiente = (async () => {
+      if (sesion.ocupado) await sesion.pendiente
+      await sesionesAudiencia.finalizar(carta.id)
+    })().catch(() => {
+      // Si falla la red, la sesión conserva su error para poder reintentar
+      // al abrir de nuevo; nunca dejamos un rechazo sin atender.
+    }).finally(() => {
+      cerrando = false
+      cierrePendiente = null
+    })
   }
 
   dialogo.addEventListener('close', () => {
     if (activo && abrir.isConnected) abrir.focus({ preventScroll: true })
   })
-  dialogo.querySelector('.audiencia-ocultar').addEventListener('click', ocultar)
+  dialogo.addEventListener('cancel', (evento) => {
+    evento.preventDefault()
+    salir()
+  })
+  finalizar.addEventListener('click', salir)
   abrir.addEventListener('click', async () => {
+    if (cerrando || cierrePendiente || dialogo.open) return
+    ajustarVista()
     dialogo.showModal()
     const pendiente = sesionesAudiencia.iniciar(carta.id)
     pintar()
-    dialogo.querySelector('.audiencia-ocultar').focus()
+    finalizar.focus()
     await pendiente
     pintar()
   })
@@ -172,12 +210,6 @@ export function iniciarAudiencia(raiz, carta) {
     pintar()
     if (dialogo.open && !pregunta.disabled) pregunta.focus({ preventScroll: true })
   })
-  finalizar.addEventListener('click', async () => {
-    const pendiente = sesionesAudiencia.finalizar(carta.id)
-    pintar()
-    await pendiente
-    pintar()
-  })
   nueva.addEventListener('click', async () => {
     const cierre = sesionesAudiencia.finalizar(carta.id)
     pintar()
@@ -194,6 +226,8 @@ export function iniciarAudiencia(raiz, carta) {
   // Desmontar el diálogo no finaliza la conversación: el estado vive en el módulo.
   return () => {
     activo = false
+    window.visualViewport?.removeEventListener('resize', ajustarVista)
+    window.visualViewport?.removeEventListener('scroll', ajustarVista)
     if (dialogo.open) dialogo.close()
   }
 }

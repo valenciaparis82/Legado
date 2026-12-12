@@ -239,6 +239,30 @@ test('el escenario importa los cinco recursos y CSS mantiene un lienzo aislado c
   assert.match(css, /prefers-reduced-motion: reduce/)
 })
 
+test('el texto reserva el máximo de las pistas reales y las acciones quedan fuera de la zona viva', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+  try {
+    const { crearSala02 } = await vite.ssrLoadModule('/src/prologo/escena-02.js')
+    const html = crearSala02()
+    const zona = html.split('<div class="sala-subtitulos sala-02-subtitulos"')[1].split('</div>\n          </div>')[0]
+    assert.match(zona, /class="sala-subtitulo-actual"/)
+    assert.equal((zona.match(/class="sala-02-medida" aria-hidden="true"/g) ?? []).length, pistas.length + 1)
+    for (const { texto } of pistas) assert.ok(zona.includes(texto), `Falta pista de reserva: ${texto}`)
+    assert.match(zona, /class="sala-02-invitacion" hidden/)
+    assert.doesNotMatch(zona, /sala-02-examinar/)
+    assert.match(html, /<\/div>\s*<div class="sala-02-acciones">\s*<button class="sala-02-examinar"/)
+    const css = readFileSync(new URL('../src/prologo/escena-02.css', import.meta.url), 'utf8')
+    const movil = css.split('@media (max-width: 760px), (max-height: 650px) {')[1].split('@media (max-width: 600px)')[0]
+    assert.match(movil, /\.sala-02-texto-subtitulos\s*\{[^}]*display: grid;[^}]*width: 100%/)
+    assert.match(movil, /\.sala-02-texto-subtitulos > p\s*\{[^}]*grid-area: 1 \/ 1/)
+    assert.match(movil, /\.sala-02-texto-subtitulos > \.sala-02-medida\s*\{[^}]*display: block;[^}]*visibility: hidden/)
+    assert.match(movil, /\.sala-02-subtitulos\s*\{[^}]*overflow: visible/)
+    assert.match(movil, /\.sala-02-acciones\s*\{[^}]*position: static;[^}]*min-height: 3\.5rem/)
+    assert.match(movil, /env\(safe-area-inset-bottom\)/)
+    assert.doesNotMatch(movil, /\.sala-02-subtitulos\s*\{[^}]*overflow: hidden/)
+  } finally { await vite.close() }
+})
+
 test('el pergamino presenta las dos apariciones sin controles, y conserva la síntesis y la invitación exactas', () => {
   const escena = readFileSync(new URL('../src/prologo/escena-02.js', import.meta.url), 'utf8')
   const css = readFileSync(new URL('../src/prologo/escena-02.css', import.meta.url), 'utf8')

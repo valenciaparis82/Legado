@@ -4,16 +4,20 @@ import { obtenerDisponibles } from '../coleccion/coleccion.js'
 import { imagenesCartas } from '../coleccion/recursos.js'
 import { rarezas } from '../coleccion/rarezas.js'
 import { buscarColeccion } from '../colecciones/catalogo.js'
-import { bloquesBiografia, crearNodoBloque, paginarBloques } from './paginas.js'
-import { biografiaIsabel } from './biografia-isabel.js'
-import { biografiaBoabdil } from './biografia-boabdil.js'
-import { biografiaGranCapitan } from './biografia-gran-capitan.js'
-import { biografiaQuevedo } from './biografia-quevedo.js'
+import { biografiasBreves } from './biografias-breves.js'
 import { plantillaAudiencia, iniciarAudiencia } from './audiencia.js'
 import { crearNavegacion } from '../navegacion.js'
 
-const biografias = { 'isabel-i': biografiaIsabel, boabdil: biografiaBoabdil, 'gran-capitan': biografiaGranCapitan, quevedo: biografiaQuevedo }
 const TOTAL_POSICIONES = 12
+
+// Texto editorial íntegro aprobado por el propietario; los párrafos se
+// mantienen separados del pergamino para facilitar lectura y accesibilidad.
+const biografiaColon = [
+  'Cristóbal Colón fue uno de los navegantes más influyentes de la historia. Aunque su origen ha suscitado numerosas teorías, la documentación histórica respalda mayoritariamente su nacimiento en la República de Génova, hacia 1451. También se han propuesto orígenes valencianos, catalanes y portugueses, sin alcanzar el mismo consenso académico.',
+  'Convencido de que podía llegar a Asia navegando hacia occidente, consiguió el respaldo de Isabel de Castilla y Fernando de Aragón. El 3 de agosto de 1492 partió de Palos de la Frontera con tres embarcaciones: la Santa María, la Pinta y la Niña.',
+  'El 12 de octubre alcanzó Guanahaní, una isla de las Bahamas habitada por indígenas lucayos. Aquel viaje inició una etapa de contactos permanentes entre Europa y América que transformaría profundamente la historia mundial.',
+  'Colón realizó cuatro viajes atlánticos y falleció en Valladolid en 1506. Su legado combina una extraordinaria trascendencia náutica e histórica con el inicio de procesos de conquista, colonización y explotación que tuvieron graves consecuencias para los pueblos indígenas.',
+]
 
 const reversoGranCapitan = `
   <span class="album-reverso-texto album-reverso-gran-capitan" aria-hidden="true">
@@ -75,12 +79,13 @@ function ficha(carta, coleccion = null) {
   const imagenes = imagenesCartas[carta.id]
   const granCapitan = carta.id === 'gran-capitan'
   const quevedo = carta.id === 'quevedo'
+  const colon = carta.id === 'colon'
   // Solo se conserva el regreso si esa colección realmente incluye la carta.
   const regreso = coleccion?.cartas.includes(carta.id) ? coleccion : null
   return `
     <main class="album-contenido album-contenido-detalle">
       <a class="album-volver" href="${regreso ? `#/colecciones/${regreso.id}` : '#/album'}"><span aria-hidden="true">←</span> ${regreso ? `Volver a ${regreso.titulo}` : 'Volver al álbum'}</a>
-       <section class="album-detalle${granCapitan ? ' album-detalle-mitica' : ''}${quevedo ? ' album-detalle-quevedo' : ''}" aria-labelledby="album-ficha-titulo">
+       <section class="album-detalle${granCapitan ? ' album-detalle-mitica' : ''}${quevedo ? ' album-detalle-quevedo' : ''}${colon ? ' album-detalle-colon' : ' album-detalle-breve'}" aria-labelledby="album-ficha-titulo">
         <div class="album-carta-columna">
           <div class="album-carta-escenario">
              <button class="album-carta" type="button" data-id="${carta.id}" data-nombre="${carta.nombre}" aria-label="Girar la carta de ${carta.nombre} para ver el reverso" aria-pressed="false">
@@ -100,22 +105,23 @@ function ficha(carta, coleccion = null) {
           </div>
           <p class="album-ayuda">Pulsa la carta para contemplar la otra cara.</p>
         </div>
-        <div class="album-ficha">
+         <div class="album-ficha${colon ? ' album-ficha-colon' : ' album-ficha-breve'}">
              <h1 id="album-ficha-titulo" tabindex="-1" aria-label="${granCapitan ? `${carta.nombre} · ${carta.fechas} · ${carta.rareza}` : quevedo ? `${carta.nombre} · ${carta.subtitulo} · ${carta.fechas} · ${carta.rareza} · ${carta.categoria}` : carta.id === 'isabel-i' ? `${carta.nombre} · 1451–1504 · Reina de Castilla` : carta.id === 'colon' ? `${carta.nombre} · ${carta.rareza} · ${carta.categoria}` : `${carta.nombre} · ${carta.nombreHistorico} · ${carta.categoria}`}">${granCapitan ? 'EL GRAN CAPITÁN · 1453–1515 · MÍTICA' : quevedo ? 'FRANCISCO DE QUEVEDO · 1580–1645 · ÉPICA' : carta.id === 'isabel-i' ? 'ISABEL I · 1451–1504 · REINA DE CASTILLA' : carta.id === 'colon' ? 'CRISTÓBAL COLÓN · ÉPICA' : 'BOABDIL · MUHAMMAD XII'}</h1>
-             ${carta.id === 'colon' ? `<p>${carta.cargo}. ${carta.descripcion}</p><p>Biografía próximamente</p><p class="album-ayuda">Carta: recreación artística generada mediante IA; no es documentación visual de 1492.</p>` : `
-              <div class="album-biografia-lectura" role="region" aria-label="Biografía de ${carta.nombre}, páginas">
-             <div class="album-biografia-contenido" tabindex="-1"></div>
-           </div>
-          <nav class="album-biografia-navegacion" aria-label="Páginas de la biografía">
-            <button class="album-pagina-anterior" type="button" disabled>Anterior</button>
-            <span class="album-pagina-estado" role="status" aria-live="polite">Preparando lectura…</span>
-            <button class="album-pagina-siguiente" type="button" disabled>Siguiente</button>
-           </nav>
-             <div class="album-biografia-medidor" aria-hidden="true"></div>
-             `}
+              ${colon ? `
+                <div class="album-colon-lectura" role="region" aria-label="Biografía de Cristóbal Colón" tabindex="0">
+                  <p class="album-colon-subtitulo">c. 1451–1506 · Navegante y almirante</p>
+                  ${biografiaColon.map((parrafo) => `<p>${parrafo}</p>`).join('')}
+                </div>
+                <p class="album-colon-aviso">Carta: recreación artística generada mediante IA; no es documentación visual de 1492.</p>
+                ${plantillaAudiencia(carta)}` : `
+              <div class="album-biografia-breve" role="region" aria-label="Biografía de ${carta.nombre}" tabindex="0">
+                <p class="album-biografia-breve-subtitulo">${biografiasBreves[carta.id].subtitulo}</p>
+                ${biografiasBreves[carta.id].parrafos.map((parrafo) => `<p>${parrafo}</p>`).join('')}
+              </div>
+              `}
         </div>
       </section>
-      ${plantillaAudiencia(carta)}
+       ${colon ? '' : plantillaAudiencia(carta)}
     </main>
   `
 }
@@ -182,7 +188,7 @@ export function iniciarAlbum(raiz) {
     const invertida = carta.classList.toggle('invertida')
     carta.setAttribute('aria-pressed', String(invertida))
     const cartaColon = cartas.find((item) => item.id === carta.dataset.id && item.id === 'colon')
-    carta.setAttribute('aria-label', `Girar la carta de ${nombre} para ver el ${invertida ? 'anverso' : 'reverso'}${invertida && carta.dataset.id === 'gran-capitan' ? `. Reverso: ${reversoGranCapitanAccesible}` : invertida && carta.dataset.id === 'quevedo' ? `. Reverso: ${reversoQuevedoAccesible}` : invertida && cartaColon ? `. Reverso: ${cartaColon.cargo}. ${cartaColon.descripcion} ${cartaColon.hitos.join('. ')}. Recreación artística generada mediante IA.` : ''}`)
+    carta.setAttribute('aria-label', `Girar la carta de ${nombre} para ver el ${invertida ? 'anverso' : 'reverso'}${invertida && carta.dataset.id === 'gran-capitan' ? `. Reverso: ${reversoGranCapitanAccesible}` : invertida && carta.dataset.id === 'quevedo' ? `. Reverso: ${reversoQuevedoAccesible}` : invertida && cartaColon ? `. Reverso: Cristóbal Colón. ${cartaColon.cargo}. ${cartaColon.descripcion} ${cartaColon.hitos.join('. ')}. Recreación artística generada mediante IA.` : ''}`)
     if (movimientoReducido.matches) girando = false
     else respaldo = setTimeout(() => { girando = false }, 850)
   })
@@ -192,91 +198,6 @@ export function iniciarAlbum(raiz) {
       girando = false
     }
   })
-  const id = raiz.querySelector('.album-carta')?.dataset.id
-  if (biografias[id]) iniciarBiografia(raiz, biografias[id])
+  const id = carta.dataset.id
   return iniciarAudiencia(raiz, cartas.find((item) => item.id === id))
-}
-
-function iniciarBiografia(raiz, biografia) {
-  const columna = raiz.querySelector('.album-carta-columna')
-  const panel = raiz.querySelector('.album-ficha')
-  const lectura = panel.querySelector('.album-biografia-lectura')
-  const contenido = panel.querySelector('.album-biografia-contenido')
-  const medidor = panel.querySelector('.album-biografia-medidor')
-  const anterior = panel.querySelector('.album-pagina-anterior')
-  const siguiente = panel.querySelector('.album-pagina-siguiente')
-  const estado = panel.querySelector('.album-pagina-estado')
-  const bloques = bloquesBiografia(biografia)
-  let paginas = []
-  let numero = 0
-  let fotograma = null
-  const movil = window.matchMedia('(max-width: 900px)')
-  const reducido = window.matchMedia('(prefers-reduced-motion: reduce)')
-
-  function nodos(piezas) {
-    return piezas.map((pieza) => crearNodoBloque(bloques[pieza.indice], pieza))
-  }
-  function mostrar(animar = false) {
-    contenido.replaceChildren(...nodos(paginas[numero]))
-    lectura.scrollTop = 0
-    const capitulo = bloques[paginas[numero][0].indice].capitulo
-    estado.textContent = `Página ${numero + 1} de ${paginas.length} · ${capitulo === biografia.capitulos.length ? 'Fuentes' : biografia.provisional ? 'Introducción provisional' : `Capítulo ${capitulo + 1}`}`
-    anterior.disabled = numero === 0
-    siguiente.disabled = numero === paginas.length - 1
-    // La transición solo afecta al manuscrito, nunca a la carta ni al pie.
-    if (animar && !reducido.matches) {
-      contenido.classList.remove('album-pagina-entrando')
-      void contenido.offsetWidth
-      contenido.classList.add('album-pagina-entrando')
-    }
-  }
-  function recalcular() {
-    if (!raiz.isConnected) return
-    // En escritorio la altura sigue a la carta; en móvil CSS asigna un
-    // espacio de lectura cómodo y la carta queda encima.
-    panel.style.height = movil.matches ? '' : `${Math.ceil(columna.getBoundingClientRect().height)}px`
-    const ancla = paginas[numero]?.[0]
-    const alto = lectura.clientHeight
-    if (!alto || !lectura.clientWidth) return
-    const cabe = (piezas) => {
-      medidor.replaceChildren(...nodos(piezas))
-      return medidor.scrollHeight <= alto + 1
-    }
-    paginas = paginarBloques(bloques, cabe)
-    if (!paginas.length) return
-    numero = ancla
-      ? Math.max(0, paginas.findIndex((pagina, indice) =>
-        pagina[0].indice > ancla.indice ||
-        (pagina.at(-1).indice >= ancla.indice &&
-          (pagina.at(-1).indice > ancla.indice || pagina.at(-1).fin > ancla.inicio)) ||
-        indice === paginas.length - 1))
-      : 0
-    mostrar()
-  }
-  function programar() {
-    if (fotograma !== null) cancelAnimationFrame(fotograma)
-    fotograma = requestAnimationFrame(() => { fotograma = null; recalcular() })
-  }
-  function cambiar(direccion) {
-    const destino = numero + direccion
-    if (destino < 0 || destino >= paginas.length) return
-    numero = destino
-    mostrar(true)
-    // Al cambiar de hoja, el lector de teclado empieza por el texto nuevo.
-    contenido.focus({ preventScroll: true })
-  }
-  anterior.addEventListener('click', () => cambiar(-1))
-  siguiente.addEventListener('click', () => cambiar(1))
-  const observador = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(programar)
-  observador?.observe(columna)
-  observador?.observe(lectura)
-  window.addEventListener('resize', programar)
-  document.fonts?.ready.then(programar)
-  // Las rutas hash reconstruyen la vista: desconectar observadores al salir.
-  window.addEventListener('hashchange', () => {
-    observador?.disconnect()
-    window.removeEventListener('resize', programar)
-    if (fotograma !== null) cancelAnimationFrame(fotograma)
-  }, { once: true })
-  programar()
 }

@@ -226,6 +226,15 @@
   padding-block: clamp(0.35rem, 1dvh, 0.65rem);
   overflow: hidden;
 }
+.sala-02-pie-narracion { position: relative; min-height: 0; }
+.sala-02-acciones {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+}
+.sala-02-medida { display: none; }
 .sala-02-subtitulos p { max-width: 62rem; }
 .sala-02-subtitulos .sala-02-invitacion {
   font-size: clamp(0.95rem, 1.35vw, 1.25rem);
@@ -433,9 +442,14 @@
     min-height: 100dvh;
     overflow: visible;
   }
+  .sala-02-cabecera {
+    padding-top: max(0.55rem, env(safe-area-inset-top));
+    padding-inline: calc(1rem + env(safe-area-inset-left)) calc(1rem + env(safe-area-inset-right));
+  }
   .sala-02-contenido {
     display: block;
-    padding-bottom: 1.2rem;
+    padding-inline: calc(0.75rem + env(safe-area-inset-left)) calc(0.75rem + env(safe-area-inset-right));
+    padding-bottom: calc(1.2rem + env(safe-area-inset-bottom));
   }
   .sala-02-escenario {
     aspect-ratio: auto;
@@ -468,7 +482,36 @@
   .sala-02-documento h2 { font-size: 1.35rem; }
   .sala-02-documento-resumen { font-size: 1.1rem; }
   .sala-02-documento .sala-02-documento-nota { font-size: 0.9rem; }
-  .sala-02-subtitulos { block-size: auto; min-height: 0; }
+  /* Todas las pistas ocupan una misma celda invisible: su mayor altura
+     intrínseca reserva espacio al ancho y fuente reales, también al girar. */
+  .sala-02-subtitulos {
+    block-size: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .sala-02-texto-subtitulos {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+  }
+  .sala-02-texto-subtitulos > p {
+    grid-area: 1 / 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    justify-self: center;
+  }
+  .sala-02-texto-subtitulos > .sala-02-medida {
+    display: block;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .sala-02-acciones {
+    position: static;
+    min-height: 3.5rem;
+    align-items: center;
+  }
   .sala-02-visita { margin-top: 0.45rem; }
 }
 @media (max-width: 600px) {

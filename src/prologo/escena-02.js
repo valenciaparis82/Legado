@@ -351,10 +351,18 @@ export function crearSala02() {
           </section>
           <p id="descripcion-escena-sala-02" class="solo-lectores sala-escena-descripcion">Recreación artística de la península ibérica y del entorno de Granada; no es cartografía histórica verificada.</p>
         </section>
-        <div class="sala-subtitulos sala-02-subtitulos" id="subtitulos-sala" aria-label="Subtítulo actual" aria-live="polite" aria-atomic="true">
-          <p class="sala-subtitulo-actual"></p>
-          <p class="sala-02-invitacion" hidden>La rendición fue firmada. Pero ¿qué se prometió realmente a sus habitantes?</p>
-          <button class="sala-02-examinar" type="button" aria-haspopup="dialog" aria-controls="sala-02-introduccion" hidden>Examinar las Capitulaciones</button>
+        <div class="sala-02-pie-narracion">
+          <div class="sala-subtitulos sala-02-subtitulos" id="subtitulos-sala" aria-label="Subtítulo actual" aria-live="polite" aria-atomic="true">
+            <div class="sala-02-texto-subtitulos">
+              <p class="sala-subtitulo-actual"></p>
+              <p class="sala-02-invitacion" hidden>La rendición fue firmada. Pero ¿qué se prometió realmente a sus habitantes?</p>
+              ${leerVtt(vtt).map(({ texto }) => `<p class="sala-02-medida" aria-hidden="true">${texto}</p>`).join('')}
+              <p class="sala-02-medida" aria-hidden="true">La rendición fue firmada. Pero ¿qué se prometió realmente a sus habitantes?</p>
+            </div>
+          </div>
+          <div class="sala-02-acciones">
+            <button class="sala-02-examinar" type="button" aria-haspopup="dialog" aria-controls="sala-02-introduccion" hidden>Examinar las Capitulaciones</button>
+          </div>
         </div>
         <dialog class="sala-02-introduccion" id="sala-02-introduccion" aria-labelledby="sala-02-introduccion-titulo" aria-describedby="sala-02-lectura-nota">
           <h2 id="sala-02-introduccion-titulo">Las Capitulaciones de Granada</h2>
